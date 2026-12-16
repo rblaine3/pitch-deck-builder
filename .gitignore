@@ -1,0 +1,22 @@
+# Local, never published: your own playbook, examples and overrides
+private/
+
+# Deck workspaces (founder material is confidential)
+decks/
+studio/
+**/studio/
+
+# Render output and caches
+build/
+renders/
+*.render/
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store

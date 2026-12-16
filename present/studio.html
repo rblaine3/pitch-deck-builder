@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor deck</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* day or night: follows the computer until you pick one */
+(()=>{const m=matchMedia('(prefers-color-scheme: dark)');let k;try{k=localStorage.getItem('deck-theme')}catch(e){}
+window.theme=t=>document.documentElement.dataset.theme=t;theme(k||(m.matches?'night':'day'));
+m.addEventListener('change',e=>{let k;try{k=localStorage.getItem('deck-theme')}catch(x){}if(!k)theme(e.matches?'night':'day')})})();
+</script>
+<style>
+/* A desk, their slides, one panel and one red pen. Day and night share every size and position; only these colours change. The pen only ever marks up their deck. */
+:root{--desk:#e3e4e5;--card:#fff;--room:var(--desk);--on:#16181b;--deep:var(--desk);--deeper:#d3d5d7;--tint:var(--desk);--acc:#16181b;--ink:#16181b;--ink2:#4a5158;--ink3:#5f666d;--rule:#dfe2e6;--canvas:#eef0f2;--pen:#e0301e;--pent:#bd2010;--ar:1.7778;
+--paper:0 0 0 1px rgba(20,22,25,.05),0 1px 2px rgba(20,22,25,.08),0 4px 14px rgba(20,22,25,.07);--lift:0 1px 2px rgba(20,25,30,.16),0 18px 44px rgba(20,25,30,.2);--low:0 1px 3px rgba(20,25,30,.22);--focus:var(--ink);--soft:rgba(255,255,255,.5);--soft2:rgba(255,255,255,.8);--line:rgba(22,24,27,.28)}
+:root{color-scheme:light;--acct:#fff;--well:#d6d8da;--amb:.34;--edge:rgba(22,24,27,.12);--scroll:#b4b7ba}
+[data-theme=night]{color-scheme:dark;--desk:#1a1b1d;--card:#2a2c2f;--on:#f5f5f4;--deeper:#0f1011;--acc:#f5f5f4;--acct:#16181b;--ink:#f5f5f4;--ink2:#bcc0c4;--ink3:#969ba1;--rule:#3f4246;--canvas:#383a3e;--pent:#ff7765;--soft:rgba(255,255,255,.08);--soft2:rgba(255,255,255,.14);--line:rgba(255,255,255,.2);--paper:0 0 0 1px rgba(255,255,255,.05);--lift:0 1px 2px rgba(0,0,0,.4),0 18px 44px rgba(0,0,0,.45);--well:#111213;--amb:.2;--edge:rgba(255,255,255,.1);--scroll:#55595e}
+/* paper is always white, day or night */
+.paper,.slide,.rail .th,.busytag{--ink:#16181b;--ink2:#4a5158;--ink3:#5f666d;--pent:#bd2010;--acc:#16181b;--acct:#fff;color:var(--ink);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--tint);color:var(--ink);font:16px/1.5 "Instrument Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1{font-size:40px;line-height:1.08;font-weight:600;letter-spacing:-.028em;text-wrap:balance}
+h2{font-size:clamp(32px,3.3vw,50px);line-height:1.06;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+.room{background:var(--room);color:var(--on);--focus:var(--on);transition:background-color .7s,color .3s}
+.sub{font-size:18px;margin-top:14px;max-width:60ch;text-wrap:pretty}
+.primary{background:var(--acc);color:var(--acct,#fff);font-weight:600;border-radius:10px;padding:12px 20px;white-space:nowrap;transition:opacity .12s}
+.primary:hover{opacity:.88}.primary:disabled{opacity:.5;cursor:default}
+.quiet{padding:11px 14px;border-radius:10px;white-space:nowrap;text-decoration:none;font-weight:500}
+.quiet:hover{background:var(--canvas)}.room .quiet:hover,.deck .quiet:hover{background:var(--soft)}
+.field{width:100%;border:0;border-radius:10px;padding:14px 16px;background:var(--card);color:var(--ink);outline:0}
+.field:focus{box-shadow:0 0 0 3px var(--line)}
+::placeholder{color:var(--ink3);opacity:1}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:spin .8s linear infinite;flex:none;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* top: sits straight on the desk. The step you are on is underlined with the same pen that marks the slides */
+.top{position:absolute;z-index:4;left:0;right:0;top:0;height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:32px;padding:0 24px;background:var(--desk);color:var(--ink);font-size:16.5px;line-height:1.3}
+.co{font-weight:600;font-size:19px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:clamp(18px,2.35vw,34px);list-style:none}
+.steps button{position:relative;font-weight:600;letter-spacing:-.005em;white-space:nowrap;padding:8px 0}
+.steps button:not(:disabled):not(.on):hover{opacity:.65}
+.steps button:disabled{cursor:default;color:var(--ink3);font-weight:500}
+.steps svg{position:absolute;left:-4px;bottom:-4px;width:calc(100% + 8px);height:9px;overflow:visible;display:none}.steps .on svg{display:block}
+.tail{justify-self:end;display:flex;align-items:center;gap:12px}.right{display:flex;align-items:center;gap:2px}
+.fwd,.go1{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--pen);color:#fff}.fwd[hidden],.go1[hidden]{display:none}.fwd{padding:10px 18px;margin-right:4px;font-size:16.5px}.fwd .ar,.go1 .ar{flex:none;transition:transform .15s}.fwd:hover .ar,.go1:hover .ar{transform:translateX(3px)}
+.nav1 .go1{display:flex;width:auto;padding:0 16px;height:36px;font-size:16px;margin-left:2px}.nav1 .go1:hover{background:var(--pen)}.second{background:var(--card);box-shadow:var(--paper);font-weight:600;border-radius:10px;padding:11px 18px}.second:hover{background:var(--canvas)}
+.right{position:relative}.menu{position:absolute;top:calc(100% + 8px);right:0;width:max-content;white-space:nowrap;background:var(--card);border-radius:14px;box-shadow:var(--lift);padding:6px}.menu a{display:block;padding:10px 13px;border-radius:9px;text-decoration:none;font-size:14.5px;line-height:1.4;color:var(--ink2)}.menu a:hover{background:var(--canvas)}.menu b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+.lamp{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;margin-right:-8px}.lamp:hover{background:var(--soft)}[data-theme=night] .lamp .moon,[data-theme=day] .lamp .sun{display:none}
+body:not([data-view=deck]) .right{display:none}
+.right .quiet{padding:9px 14px}.right .quiet:hover{background:var(--soft)}
+.right .get{background:var(--acc);color:var(--acct,#fff);font-weight:600;border-radius:10px;padding:9px 18px;text-decoration:none;margin-left:8px}.right .get:hover{opacity:.88}
+.view{position:absolute;inset:0;overflow:auto;display:none}
+.view.on{display:block}
+#v-read,#v-slide,#v-work,#v-plan,#v-looks,#v-deck{top:68px}
+
+/* start: one slide, marked up, that says what is about to happen to theirs */
+.start{--rest:150px}.start:has(.files>li:nth-child(2)){--nf:2}.start:has(.files>li:nth-child(3)){--nf:3}.start:has(.files>li){--rest:calc(156px + 56px*var(--nf,1))}.start:has(.site:not([hidden])){--rest:212px}.start:has(.files>li):has(.site:not([hidden])){--rest:calc(200px + 56px*var(--nf,1))}
+.start.on{display:grid;place-content:center;justify-items:center;padding:74px 24px 18px;overflow:auto}
+.start .paper{position:relative;background:#fff;box-shadow:var(--lift);width:min(96vw,calc((100vh - var(--rest))*1.7778));aspect-ratio:16/9;cursor:pointer;container-type:inline-size;display:block;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.paper.over{transform:scale(1.015);outline:5px solid var(--pen)}
+.paper h1{position:absolute;left:6.6cqw;top:14.6cqw;font-size:13cqw;letter-spacing:-.055em;line-height:1;white-space:nowrap}
+.paper .how{position:absolute;left:7.2cqw;top:30cqw;font-size:max(16px,2.1cqw)}
+.paper .go{position:absolute;left:7.2cqw;top:36cqw;font-size:max(16px,1.66cqw);padding:1.35cqw 2.4cqw;border-radius:10px;background:var(--ink);color:#fff;font-weight:600}
+.paper:hover .go{opacity:.88}
+.paper .say{position:absolute;color:var(--pent);font-weight:600;font-size:max(14px,2cqw);line-height:1.25;text-wrap:balance}
+.paper svg,.sheet svg,.mini svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pen{fill:none;stroke:var(--p,var(--pen));stroke-linecap:round;stroke-linejoin:round}.case{fill:none;stroke:var(--pc,#fff);stroke-linecap:round;stroke-linejoin:round}
+.start .site,.start .stall,.start .files,.start .under0{width:min(96vw,calc((100vh - var(--rest))*1.7778))}
+.held{position:fixed;z-index:6;left:50%;bottom:28px;transform:translateX(-50%);width:max-content;max-width:min(860px,92vw);display:flex;align-items:center;gap:14px;background:var(--card);border-radius:12px;box-shadow:var(--lift);padding:10px 10px 10px 20px;font-weight:500}
+.under0{display:flex;justify-content:space-between;gap:24px;margin-top:18px;font-size:17px}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.site{display:flex;gap:8px;background:var(--card);border-radius:12px;padding:7px;margin-top:18px}
+.site:focus-within{box-shadow:0 0 0 3px var(--ink)}
+.site .field{padding:10px 14px;min-width:0}.site .field:focus{box-shadow:none}
+.site .primary{padding:0 20px}
+
+/* the overview: the verdict across the top, what to do about it, then the whole deck */
+.read.on{display:grid;grid-template-columns:minmax(380px,38%) 1fr;gap:48px;padding:32px 48px;overflow:auto;align-items:start}
+.read h1{font-size:clamp(38px,4vw,60px);line-height:1;letter-spacing:-.035em}
+.read .sum{font-size:19px;line-height:1.42;margin-top:20px;text-wrap:pretty}
+.read .acts{display:flex;gap:6px;margin-top:22px;align-items:center}
+.read.on.done{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:20px 48px 28px}
+.done .lead{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:56px;align-items:start}
+.done h1{font-size:clamp(44px,4.5vw,76px);line-height:.98;letter-spacing:-.042em}.done .sum{margin:6px 0 0}
+.fixes{list-style:none;margin-top:34px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.fixes li{background:var(--card);border-radius:12px;box-shadow:var(--paper);padding:16px 18px 18px}
+.fixes .i{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:7px}
+.fixes b{font-size:18.5px;font-weight:600;line-height:1.22;letter-spacing:-.012em;display:block;text-wrap:balance}.fixes p{font-size:15px;line-height:1.42;color:var(--ink2);margin-top:6px;text-wrap:pretty}
+.wall{display:grid;gap:20px 18px;align-content:start}.done .wall{margin-top:30px}
+.mini{text-align:left;display:block;position:relative;font-weight:600;width:100%}
+.mini .th{display:block;width:100%;aspect-ratio:var(--ar);background:#fff center/cover;box-shadow:var(--paper);border-radius:5px;position:relative}.mini .th>img{border-radius:5px}
+.mini:hover .th{box-shadow:0 0 0 3px var(--ink)}
+.mini.off .th>img{opacity:.45}.mini img{width:100%;height:100%;display:block;object-fit:cover}
+.mini .lb{display:flex;justify-content:space-between;margin-top:7px;line-height:1.3}.mini .lb span:nth-child(2){font-weight:400}
+.call.Cut,.gap .call{color:var(--pent)}
+.mini.gap .th{background:none;box-shadow:none;border:2px dashed var(--pen);display:grid;place-items:center;color:var(--pent);text-align:center;padding:6px;line-height:1.2}
+.mini.gap:hover .th{background:var(--soft)}
+
+.wait{margin-top:26px;display:flex;gap:12px;align-items:center;font-size:18px}
+.wait time{margin-left:auto;font-variant-numeric:tabular-nums}
+.while{margin-top:34px;border-top:1px solid var(--line);padding-top:22px}
+.while b{font-weight:600;font-size:18px}.while p{margin-top:2px}
+
+.qual{display:flex;align-items:center;gap:12px}.qual[hidden]{display:none}.qual small{white-space:nowrap;font-size:15px;color:var(--ink2);line-height:1.3}.seg{display:inline-flex;flex:none;padding:3px;border-radius:10px;background:var(--deeper)}.seg button{padding:6px 13px;border-radius:8px;font-size:15px;font-weight:600;color:var(--ink2)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}@media(max-width:900px){#qual0{order:-1}}
+/* one slide at a time, and the finished deck: filmstrip, slide with its words set under it like a caption, notes as cards */
+.ed.on{display:grid;grid-template-columns:var(--rail,206px) minmax(0,1fr) 384px;grid-template-rows:minmax(0,1fr);overflow:hidden}
+.left{position:relative;display:flex;flex-direction:column;min-height:0}
+.film{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;padding:4px 8px 16px 12px;display:flex;flex-direction:column;gap:2px}
+.film>button{flex:none;width:100%;display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:9px;padding:9px 10px 9px 6px;border-radius:12px;font-size:13.5px;font-weight:500;line-height:1.25;text-align:left;scroll-margin:44px}
+body:not(.keys) .film>button:hover{background:var(--soft)}body .film>button.on.on.on{background:var(--card);box-shadow:var(--paper)}
+.film .th{grid-column:2;width:100%;aspect-ratio:var(--ar);border-radius:5px;box-shadow:0 0 0 1px var(--edge)}
+.film .th>img{border-radius:5px}.film .mini:hover .th,.film>button:hover .th{box-shadow:0 0 0 1px var(--edge)}
+.film>button.on .th,.film>button.on:hover .th{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--ink)}.film>button.on{outline:0}
+.film .no{grid-column:1;grid-row:1;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}.film .on .no{color:var(--ink);font-weight:700}
+.film .lb{display:contents}.film .lb .call{grid-column:2;grid-row:2;margin-top:6px;font-weight:600}.film .lb span:nth-child(2){grid-column:1;grid-row:1;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.film .on .lb span:nth-child(2){color:var(--ink);font-weight:700}
+.film .mini.gap .th{box-shadow:none;font-size:13px}.film>button.gap.on .th{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--ink)}
+.over{flex:none;display:flex;align-items:center;gap:10px;margin:8px 8px 16px 12px;padding:11px 14px;border-radius:12px;background:var(--card);box-shadow:var(--paper);font-weight:600;font-size:15px}.over:hover{background:var(--canvas)}
+.drag{position:absolute;z-index:3;top:0;bottom:0;right:-5px;width:9px;cursor:col-resize;touch-action:none}.drag:hover::after,.drag.on::after{content:"";position:absolute;inset:0 3px;background:var(--ink);border-radius:3px}
+/* the slide sits on a stage lit by its own colours, level with the panel beside it */
+.ed{--w:min(100cqw,calc((100cqh - 68px)*var(--ar)))}.deck.ed{--w:min(100cqw,calc((100cqh - 150px)*var(--ar)))}
+.mid1{position:relative;min-width:0;min-height:0;margin:8px 16px 16px 8px;border-radius:18px;overflow:hidden;background:var(--well);padding:24px;display:grid}
+.mid2{position:relative;container-type:size;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.amb{pointer-events:none;position:absolute;inset:-12%;background:center/cover no-repeat;filter:blur(64px) saturate(1.5);opacity:var(--amb);transition:opacity .3s}
+.desk{width:var(--w)}#one{display:contents}
+.sheet{position:relative;background:#fff;box-shadow:0 0 0 1px rgba(20,22,25,.05),0 2px 4px rgba(20,22,25,.1),0 18px 44px rgba(20,22,25,.16);border-radius:8px;aspect-ratio:var(--ar);width:100%;container-type:inline-size}
+.sheet img{width:100%;height:100%;display:block;border-radius:8px}
+.num{border-radius:50%;background:var(--pen);color:#fff;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums;line-height:1}
+.sheet .num{position:absolute;width:3cqw;height:3cqw;min-width:22px;min-height:22px;font-size:max(13px,1.6cqw);transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+.sheet g,.sheet .num{transition:opacity .15s}.sheet.one1 [data-n]:not(.hot){opacity:.18}
+.sheet.gap{border:3px dashed var(--pen);background:none;box-shadow:none;display:grid;place-items:center;color:var(--pent);font-weight:600;font-size:44px;letter-spacing:-.02em;text-align:center}
+.dock{width:var(--w)}
+.dock.say1{flex:none;padding-top:20px;display:flex;justify-content:center}
+.hd1{padding:22px 24px 20px}.hd1 h1{font-size:29px;letter-spacing:-.03em;line-height:1.1}
+.hd1 .take{margin-top:11px;font-size:16.5px;line-height:1.48;color:var(--ink2);text-wrap:pretty}
+.nav1{display:flex;gap:2px;background:var(--card);border-radius:12px;box-shadow:var(--paper);padding:4px}
+.nav1 button{width:52px;height:36px;border-radius:9px;display:grid;place-items:center}.nav1 button:hover{background:var(--canvas)}.nav1 button:disabled{opacity:.3;cursor:default;background:none}
+.panel{min-width:0;min-height:0;display:flex;flex-direction:column;margin:8px 16px 16px 0;border-radius:18px;background:var(--card);box-shadow:var(--paper);overflow:hidden}
+.read1{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
+.notes1{list-style:none;padding:0 24px 18px}
+.notes1 li{position:relative;border-top:1px solid var(--rule);padding:18px 0 20px}
+.notes1 li::before{content:"";position:absolute;z-index:0;inset:6px -14px;border-radius:12px;background:var(--canvas);opacity:0;transition:opacity .15s}.notes1 li>*{position:relative}.notes1 li.hot::before{opacity:.55}.notes1 li.none{color:var(--ink2)}
+.notes1 .h{display:flex;gap:11px;align-items:flex-start}
+.notes1 .nn{flex:none;min-width:14px;font-size:17.5px;font-weight:600;line-height:1.28;padding-top:1px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.notes1 b{font-size:17.5px;font-weight:600;line-height:1.28;letter-spacing:-.012em;text-wrap:balance;padding-top:1px}
+.notes1 p{margin-top:7px;font-size:15.5px;line-height:1.46;color:var(--ink2);text-wrap:pretty}
+.notes1 label{display:block;font-size:15.5px;font-weight:600;line-height:1.35;margin-top:14px}
+.notes1 textarea{width:100%;border:0;border-radius:9px;background:var(--canvas);padding:10px 12px;margin-top:9px;resize:none;outline:0;font-size:15.5px;line-height:1.4;min-height:42px;display:block}
+.notes1 textarea:focus{box-shadow:0 0 0 2px var(--ink)}
+.reply,.panel .ask{background:var(--canvas);border-radius:12px;margin:8px 12px 12px;flex:none}.reply:focus-within,.ask:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.reply textarea,.panel .ask textarea{display:block;width:100%;border:0;outline:0;background:none;resize:none;padding:14px 16px;font-size:15.5px;line-height:1.45;min-height:52px;max-height:180px}
+
+/* the plan: every new slide, pictured by the old one it is built from */
+.band h1{font-size:clamp(44px,4.5vw,76px);line-height:.98;letter-spacing:-.042em}
+.acts0{display:flex;gap:6px;margin-top:18px}
+.files{list-style:none;margin-top:10px}
+.files li{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:8px 0}
+.files .pic{width:52px;height:36px;border-radius:4px;background:#fff center/cover no-repeat;color:var(--ink2);display:grid;place-items:center;font-size:12px;font-weight:600}
+.files .pic.logo{background-size:contain;background-color:#8d9299}
+.files .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files select{border:0;background:none;cursor:pointer;text-align:right}.files select option{color:#15171a}
+.files .x{width:32px;height:32px;border-radius:8px;font-size:20px;line-height:1}
+.files .x:hover{background:var(--soft2)}
+.files .prog{grid-column:3/5;width:120px;height:4px;border-radius:4px;background:var(--soft2);overflow:hidden}
+.files .prog i{display:block;height:100%;width:0;background:var(--ink)}
+
+/* work: conversation left, deck right */
+.work.on{display:grid;grid-template-columns:minmax(420px,39%) 1fr;overflow:hidden}
+.talk{overflow:auto;padding:46px 48px 28px;display:flex;flex-direction:column}
+.talk>.grow{flex:1;min-height:32px}
+.stages{list-style:none;margin-top:36px;font-size:17px}
+.stages li{display:flex;align-items:center;gap:14px;padding:8px 0;opacity:.72}
+.stages .m{width:18px;height:18px;display:grid;place-items:center;flex:none}
+.stages .m::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5}
+.stages li.done .m::before,.stages li.now .m::before{display:none}
+.stages li.now{opacity:1;font-weight:600}
+.stages time{margin-left:auto;font-weight:400;font-variant-numeric:tabular-nums}
+.stall{margin-top:24px;max-width:760px}.start .stall{font-size:18px;margin-top:36px}
+.stall b{font-weight:600;display:block}.stall p{margin-top:4px}
+.stall .say{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;background:var(--card);color:var(--ink);border-radius:12px;padding:8px 8px 8px 18px;font-weight:600;font-size:18px}
+.stall .say button{font-size:16px;padding:8px 14px;border-radius:8px;background:var(--acc);color:var(--acct)}
+.have{border-top:1px solid var(--line);padding-top:14px}
+.have .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.have .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.have label{cursor:pointer;margin-right:-14px}
+/* question */
+.q .count{margin-bottom:12px}
+.q .why{margin-top:14px;font-size:17px;text-wrap:pretty}
+.q .field{margin-top:26px;min-height:136px;resize:vertical;line-height:1.5;font-size:17px}
+.q .from{margin-top:10px}
+.opts{margin-top:28px;display:grid;gap:8px}
+.opts button{text-align:left;padding:14px 18px;border-radius:12px;background:var(--soft);display:block;transition:background-color .12s}
+.opts button:hover{background:var(--soft2)}
+.opts button.sel{background:var(--acc);color:var(--acct)}
+.opts b{font-weight:600;display:block;font-size:17px}.opts small{font-size:15px;display:block}
+.opts .field{margin:0;min-height:0;resize:none;background:var(--soft);color:inherit;padding:14px 18px}.opts .field::placeholder{color:inherit}
+.opts .field:focus,.opts .field:not(:placeholder-shown){background:var(--card);color:var(--ink)}.opts .field:focus::placeholder{color:var(--ink3)}
+.q .nav{display:flex;align-items:center;gap:6px;margin-top:24px}
+.q .nav .skip{margin-left:auto}
+/* the slides: a column on the left, the slide beside it */
+.canvas{background:var(--tint);display:flex;min-width:0;min-height:0;transition:background-color .7s}
+.hero{flex:1;min-width:0;min-height:0;display:grid;place-content:center;justify-items:center;padding:36px 44px;container-type:size}
+.slide{width:min(100cqw,calc((100cqh - 48px)*16/9));aspect-ratio:16/9;background:#fff;box-shadow:var(--lift);border-radius:3px;overflow:hidden;position:relative;container-type:inline-size}
+.slide>.shot{width:100%;height:100%;display:block}
+.cap{height:48px;padding-top:18px;justify-self:start}
+.sk{position:absolute;inset:0;display:grid;grid-template-columns:1fr;background:#fff;color:#17181a}
+.sk.pic{grid-template-columns:46% 54%}
+.sk .l{padding:6cqw 4cqw 5.4cqw 5.4cqw;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-width:0}
+.sk .logo{height:5cqw;max-width:24cqw;object-fit:contain;object-position:left}
+.sk .word{font-size:2.5cqw;font-weight:600}
+.sk .hl{font-size:4.2cqw;line-height:1.1;font-weight:600;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.sk .hl.long{font-size:3.3cqw}
+.sk .ft{font-size:1.45cqw;opacity:.72}
+.sk .r{background:center/cover no-repeat;position:relative}
+.sk .r::after{content:"";position:absolute;inset:2.2cqw;border:1px solid rgba(255,255,255,.75)}
+.sk.dark{color:#fff}
+.sk:not(.pic) .hl{max-width:74cqw;font-size:5.6cqw}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2)}
+.reveal{animation:reveal .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.rail{flex:none;width:208px;overflow-y:auto;padding:22px 20px 22px 14px;display:flex;flex-direction:column;gap:14px;}
+.rail button,.rail .ph{flex:none;display:grid;grid-template-columns:22px 1fr;gap:8px;text-align:right;font-size:14px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
+.rail .th{width:100%;aspect-ratio:16/9;border-radius:3px;display:block;background:#fff;object-fit:cover;order:2}
+.rail .ph .th{padding:9px 10px;font-size:12px;line-height:1.25;color:var(--ink2);text-align:left;overflow:hidden;background:color-mix(in srgb,#fff 55%,transparent)}
+.rail .ph .th>span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rail .ph.next .th{background:#fff;color:var(--ink);box-shadow:inset 0 -4px 0 var(--acc)}
+.rail button.on .th{box-shadow:0 0 0 4px var(--acc)}
+
+.outline{list-style:none;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));align-content:start;gap:24px 16px;padding:8px 8px 28px 24px;margin-right:16px;overflow:auto;min-height:0}
+.outline li{position:relative;min-width:0}
+.outline li{display:flex;flex-direction:column}.outline .card{background:var(--card);border-radius:12px;box-shadow:var(--paper);padding:7px 7px 12px;display:flex;flex-direction:column;flex:1}
+.outline .pic{position:relative;display:block;width:100%;aspect-ratio:16/9;margin-bottom:9px;border-radius:7px;overflow:hidden;background:var(--canvas);cursor:pointer}
+.outline .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.outline .pic.two img{width:70%;height:70%;border-radius:4px;box-shadow:0 0 0 1px rgba(20,22,25,.1),0 2px 8px rgba(20,22,25,.22)}.outline .pic.two img:first-child{inset:5% auto auto 4%}.outline .pic.two img:last-child{inset:auto 4% 5% auto}
+.outline textarea{width:100%;border:0;outline:0;resize:none;background:none;display:block;border-radius:5px;padding:4px 6px;overflow:hidden}
+.outline textarea:hover{background:var(--canvas)}.outline textarea:focus{background:var(--canvas);box-shadow:0 0 0 2px var(--ink)}
+.draft .bar{display:block;height:13px;width:82%;margin:5px 6px 0;border-radius:4px;background:var(--canvas);animation:wait 1.6s ease-in-out infinite alternate}.draft .bar.s{height:10px;width:56%;margin-top:9px}@keyframes wait{to{opacity:.45}}
+.outline .t{font-size:17.5px;font-weight:600;line-height:1.22;letter-spacing:-.01em}
+.outline .v{font-size:15px;line-height:1.3;color:var(--ink2);margin-top:auto}
+.outline .meta{display:flex;justify-content:space-between;gap:10px;margin:9px 2px 0;font-size:15px;line-height:1.35;cursor:grab}
+.outline .out{align-self:start}.outline .out>b{display:block;font-weight:600;margin-bottom:8px}.outline .out .mini{max-width:132px}.outline .out .mini+.mini{margin-top:10px}
+.outline .n{font-weight:600;font-variant-numeric:tabular-nums}.outline .src em{display:block;font-style:normal;color:var(--pent);font-weight:600}.outline .fresh .src{color:var(--pent);font-weight:600}
+.outline .mv{position:absolute;right:12px;top:12px;display:flex;background:var(--acc);color:var(--acct);border-radius:8px;padding:2px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:2}
+.outline li:hover .mv,.outline li:focus-within .mv{opacity:1;pointer-events:auto}@media(hover:hover){.outline li:not(:focus-within) .mv [data-a=up],.outline li:not(:focus-within) .mv [data-a=down]{display:none}}.lifting .mv{display:none}
+.outline .mv button{width:32px;height:30px;border-radius:6px;display:grid;place-items:center}.outline .mv button:hover{background:color-mix(in srgb,currentColor 18%,transparent)}
+.outline .mv button:disabled{opacity:.35;cursor:default}
+.outline{position:relative}.outline:not(.busy) li[data-i] .card,.outline:not(.busy) li[data-i] .pic{cursor:grab}.outline textarea{cursor:text}.lifting,.lifting *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}.outline li.up9{z-index:20;pointer-events:none}.outline li.up9 .card{box-shadow:0 2px 6px rgba(10,12,14,.16),0 22px 44px rgba(10,12,14,.26)}
+.outline .pic.sk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:auto;overflow:visible;padding:12px 10px 10px;border:0;color:var(--ink);font-weight:400}.pic.sk svg{flex:1 1 0;min-height:54px;max-width:82%;width:100%;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.pic.sk .f{fill:var(--card)}.pic.sk .b{fill:var(--sk);stroke:var(--ink)}.pic.sk .a{stroke:var(--sk);stroke-width:4}.outline .pic.sk .v{flex:none;margin:0;text-align:center;font-size:14.5px;color:var(--ink);width:100%}.outline .pic.sk textarea:hover{background:var(--card)}
+.hp{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-right:6px}.outline .pw9{font-size:14.5px;line-height:1.38;color:var(--ink2);margin-top:4px;padding:4px 6px}.outline .card textarea{flex:none}.op9{margin-top:auto;padding:8px 6px 0;font-size:14.5px;line-height:1.35}.op9 em{display:block;font-style:normal;font-weight:600;color:var(--pent)}.outline .pic:not(.sk)~.v{margin-top:auto}
+.band{padding:20px 48px 0}
+#v-plan.on{display:grid;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:minmax(0,1fr);overflow:hidden}#v-plan .hd1{flex:0 1 auto;min-height:0;overflow:auto}#v-plan .panel .grow{flex:0}#v-plan.draft .panel .grow,#v-plan.redo .panel .grow{flex:1}
+.spine{flex:1 1 0;min-height:120px;overflow:auto;padding:16px 24px 14px;border-top:1px solid var(--rule);scrollbar-width:thin}.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.sh h2,.need h2{font-size:16.5px;font-weight:600;letter-spacing:-.01em}.sh .acts0{margin:0}.spine>p{font-size:14.5px;line-height:1.4;color:var(--ink2);margin-top:2px}
+#titles{list-style:none;margin-top:10px}#titles li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:6px 8px;margin:0 -8px;border-radius:8px;font-size:15px;line-height:1.35;cursor:pointer}#titles li:hover{background:var(--canvas)}#titles i{font-style:normal;font-size:13.5px;line-height:1.5;color:var(--ink2)}#titles b{font-weight:600}#titles .weak b{text-decoration:underline wavy var(--pen) 1.5px;text-underline-offset:4px}
+.need .all10{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;font-weight:500;margin:0 0 6px}.need{flex:none;padding:14px 24px 8px;border-top:1px solid var(--rule)}.need ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14.5px;line-height:1.4}.need li{display:flex;align-items:center;gap:5px;color:var(--ink2)}.need svg{width:13px;height:13px;fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.need button{color:var(--pent);font-weight:600;font-size:14.5px;border-bottom:1.5px dashed var(--pen);line-height:1.3}.need p{font-size:14px;line-height:1.4;color:var(--ink2);margin-top:6px}
+.outline .pt{font-size:13.5px;line-height:1.3;font-weight:600;color:var(--ink2);padding:2px 6px 0}.outline select.pt{appearance:none;-webkit-appearance:none;border:0;background:none;font-family:inherit;width:max-content;max-width:100%;border-radius:5px;cursor:pointer}.outline select.pt:hover{background:var(--canvas)}.outline select.pt:focus{outline:2px solid var(--ink)}.outline select.pt.no{color:var(--pent)}.outline li.lit .card{box-shadow:0 0 0 3px var(--ink)}#v-plan .did{margin-top:18px}
+.first{padding:18px 24px 18px;margin:0;border-top:1px solid var(--rule);font-size:15.5px;line-height:1.42}.first b{display:block;font-weight:600;margin-bottom:8px}.first li{display:flex;gap:10px;margin-top:7px;color:var(--ink2)}.first ol{list-style:none}.first li i{font-style:normal;font-weight:600;color:var(--pent)}
+
+/* looks */
+
+/* deck */
+.deck.ed{--ar:var(--ard,1.7778)}
+.stagewrap{width:var(--w);aspect-ratio:var(--ar);flex:none;display:grid;place-items:center}
+.stage{position:relative;box-shadow:0 0 0 1px rgba(20,22,25,.05),0 2px 4px rgba(20,22,25,.1),0 18px 44px rgba(20,22,25,.16);border-radius:8px;line-height:0}
+.stage img{width:100%;height:100%;display:block;border-radius:8px;transition:opacity .2s}
+.stage.busy img{opacity:.45}
+.hit{position:absolute;border-radius:3px;cursor:pointer}#stage{cursor:crosshair;touch-action:pan-y}.drawing .hit{pointer-events:none}
+#ring9{position:absolute;inset:0;z-index:170;pointer-events:none}#ring9 svg{width:100%;height:100%;overflow:visible}#ring9 rect{fill:none;stroke:#e0301e;stroke-width:3.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1.5px #fff)}
+.say9{position:absolute;z-index:220;background:var(--card);color:var(--ink);border-radius:14px;padding:12px;box-shadow:0 0 0 1px rgba(10,12,14,.06),0 14px 40px rgba(10,12,14,.34);line-height:1.4;font-size:15.5px;cursor:default}.say9[hidden]{display:none}.say9 .re{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink2);margin:0 2px 8px}.say9 .re span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.say9 .re button{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center}.say9 .re button:hover{background:var(--canvas)}.say9 .re svg{width:15px;height:15px}.say9 textarea{display:block;width:100%;min-height:64px;max-height:190px;overflow:auto;resize:none;border:0;outline:0;border-radius:9px;background:var(--canvas);padding:10px 12px;font:inherit;color:inherit}.say9 textarea:focus{box-shadow:0 0 0 2px var(--ink)}.say9 .ac{display:flex;align-items:center;gap:12px;margin-top:10px}.say9 .ac .primary{margin-left:auto;padding:9px 16px}.say9 .ac .link{font-size:14.5px}
+.hit:hover,.hit.on,.hit:focus-visible{box-shadow:0 0 0 2px #16181b,0 0 0 4px #fff;outline:0}
+.busytag{position:absolute;inset:0;display:none;place-items:center;line-height:1.4}
+.stage.busy .busytag{display:grid}
+.redotag{display:none;position:absolute;z-index:200;right:14px;bottom:14px;gap:9px;align-items:center;background:#fff;color:#16181b;font-size:14.5px;font-weight:600;line-height:1.3;border-radius:9px;padding:8px 13px;box-shadow:0 4px 16px rgba(10,12,14,.28)}.redotag .spin{color:#d92d20}.stage.redo .redotag{display:flex}.stage.redo::after{content:"";position:absolute;inset:0;z-index:199;border-radius:8px;pointer-events:none;background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%) 0 0/300% 100%;animation:sweep 2.4s linear infinite}
+.land{animation:land .4s cubic-bezier(.2,.8,.3,1) both}
+#strip .th{display:block;position:relative}#strip .th>img{width:100%;height:100%;display:block}
+/* my questions: the pen circles the words each one is about, here and on the small slides. They sit on the page only, never in the file */
+.right>button{display:inline-flex;align-items:center;gap:8px}#present svg,#dl svg{width:17px;height:17px;flex:none;pointer-events:none}
+.qcard{flex:none;margin:0 12px;background:var(--canvas);border-radius:13px 13px 0 0;padding:15px 16px 9px}.qcard small{display:block;font-size:14px;font-weight:600;color:var(--pent,var(--pen))}.qcard p{font-size:18px;font-weight:600;line-height:1.28;letter-spacing:-.01em;margin-top:2px;text-wrap:balance;overflow-wrap:anywhere}
+.deck .panel.has-q .ask{border-radius:0;margin:0 12px;padding:0 8px 8px;box-shadow:none}.deck .panel.has-q .ask textarea{min-height:50px;flex:1;background:var(--card);border-radius:9px;padding:13px 12px}.deck .panel.has-q .ask textarea:focus{box-shadow:0 0 0 2px var(--ink)}.deck .panel.has-q .ask .primary{align-self:flex-end;min-height:50px}.alt9{flex:none;display:flex;justify-content:space-between;gap:12px;background:var(--canvas);margin:0 12px;border-radius:0 0 13px 13px;padding:2px 16px 13px;font-size:14.5px;font-weight:500;color:var(--ink2)}.alt9 button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.nextq{flex:none;margin:6px 12px 10px;background:var(--pen);color:#fff;border-radius:11px;padding:12px 16px;font-weight:600;display:flex;justify-content:space-between;animation:land .3s both}.nextq:hover{filter:brightness(.94)}
+.ver{width:100%;flex:none;border-radius:13px;padding:9px}.ver:hover{background:var(--soft)}.ver.on{background:var(--canvas)}.ver>button:first-child{display:block;width:100%;text-align:left}.ver .th{display:block;aspect-ratio:var(--ard,1.7778);border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--edge)}.ver.on .th{box-shadow:0 0 0 2px var(--canvas),0 0 0 4.5px var(--ink)}.ver .th3 .th,.ver.on .th3 .th{box-shadow:0 0 0 1px var(--edge)}.ver .th3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ver img{width:100%;height:100%;object-fit:cover;display:block}
+.ver b{display:flex;justify-content:space-between;font-size:16px;font-weight:600;margin-top:10px}.ver time{font-weight:400;font-size:14px;color:var(--ink2)}.ver button>span:last-child{display:block;font-size:14.5px;line-height:1.4;color:var(--ink2);margin-top:2px;overflow-wrap:anywhere}.ver .primary{width:100%;margin-top:10px;padding:11px}.none9{font-size:15px;line-height:1.45;color:var(--ink2);padding:8px 9px}
+.left9{flex:none;display:flex;justify-content:space-between;padding:10px 24px 15px;font-size:14.5px;color:var(--ink2);font-variant-numeric:tabular-nums}.left9 button{font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.deck .chat>.m:first-child{margin-top:auto}#ph9{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px 4px}#ph9 h1{font-size:22px;font-weight:600;letter-spacing:-.012em}#ph9 .link{font-size:14.5px;font-weight:600}.deck .chat{padding-top:8px}.panel:not(.has-q) .alt9{background:none;padding-top:0}.chat .m strong{display:block;font-weight:600}.chat .m .how{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}.chat .how svg,.chat .how .spin{width:16px;height:16px;margin-top:3px;color:var(--pen)}
+.deck .alt9[hidden],.deck .left9[hidden],.deck .nextq[hidden],.deck .qcard[hidden]{display:none}
+.asks{position:absolute;inset:0;z-index:150;pointer-events:none}.asks svg,.film .mk svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.asks .num,.film .mk .num{display:none}.asks g{pointer-events:stroke;cursor:pointer}.asks .grab{fill:none;stroke:transparent;stroke-width:34}
+.asks .pen{stroke-width:5}.asks .case{stroke-width:10}.asks .on .pen,.asks .hov .pen{stroke-width:9}.asks .on .case,.asks .hov .case{stroke-width:16}.film .mk{position:absolute;inset:0;pointer-events:none}.film .mk .pen{stroke-width:22}.film .mk .case{stroke-width:38}
+.stage.redo .asks{display:none}.qtip{position:absolute;z-index:205;max-width:270px;background:#fff;color:#16181b;border-radius:10px;padding:9px 13px;font-size:14.5px;font-weight:500;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none;transform:translate(-50%,-100%)}.qtip.dn{transform:translate(-50%,0)}
+
+.chat .ask9{margin:-6px 4px 6px}.chat .m .link{display:block;margin-top:6px}
+.whole{display:none}.ed.on.walled{display:block}.walled>:not(.whole){display:none}.walled .whole{display:flex;flex-direction:column;gap:16px;height:100%;border-radius:18px;background:var(--well);padding:24px;overflow:hidden;margin-left:14px;width:calc(100% - 28px)}
+.wg{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(var(--c,5),minmax(0,1fr));gap:12px 16px;align-content:start;padding:2px;margin:-2px;scrollbar-width:thin}.wg button{border-radius:7px;text-align:left}.wg img{width:100%;aspect-ratio:var(--ard,1.7778);object-fit:cover;display:block;border-radius:6px;box-shadow:var(--paper);transition:transform .15s}.wg button:not([disabled]):hover img{transform:translateY(-2px)}.wg button>span{display:flex;justify-content:space-between;font-size:14px;line-height:1.3;margin-top:6px;padding:0 2px;color:var(--ink)}.wg b{font-weight:500}.wg em{font-style:normal;font-weight:600;color:var(--pent)}.wg em.nw{color:var(--ink)}.wk8{display:flex;align-items:center;gap:7px}.wg em.wk8{color:var(--ink2);font-weight:500}.wk8 .spin{width:13px;height:13px;border-width:2px;color:var(--pen)}
+.wb{flex:none;display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,2.6fr);gap:16px}.wl,.w8,.wvs{background:var(--card);border-radius:14px;box-shadow:var(--paper)}.wl{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:15px}.now8{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:15.5px;line-height:1.4;max-height:128px;overflow:auto;scrollbar-width:thin}.now8 b{font-weight:600;font-size:17px}.now8 p{overflow-wrap:anywhere}.now8 .re8,.now8 .wk8{margin-top:6px}.now8 .re8{color:var(--ink2)}.lk8{flex:none;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.red8{background:var(--pen);color:#fff;border-radius:11px;padding:12px 15px;font-weight:600;display:flex;justify-content:space-between}.red8:hover{filter:brightness(.94)}.w8{display:flex;flex-direction:column;padding:12px}.w8:focus-within{box-shadow:0 0 0 2px var(--ink)}.w8 textarea{flex:1;min-height:56px;border:0;outline:0;background:none;resize:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.45;padding:4px 6px}.w8 textarea::placeholder{color:var(--ink2)}.w8>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.w8 [data-idea]{border-radius:9px;box-shadow:inset 0 0 0 1px var(--rule);padding:8px 12px;font-size:14.5px;font-weight:500}.w8 [data-idea]:hover{background:var(--canvas)}.w8 .primary{margin-left:auto;padding:10px 18px}
+.dots8{display:flex;gap:5px;padding:10px 0 4px}.dots8 i{width:7px;height:7px;border-radius:50%;background:var(--ink2);animation:dot 1.1s infinite}.dots8 i:nth-child(2){animation-delay:.15s}.dots8 i:nth-child(3){animation-delay:.3s}
+.wvs{flex:none;padding:13px 16px 14px}.wh{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:40px;margin-bottom:6px}.wh h2{font-size:17px;font-weight:600}.wh>div{display:flex;gap:16px;align-items:center}.wh .primary{padding:9px 15px}.wr{display:flex;gap:10px;overflow:auto hidden;margin:0 -6px;padding:3px 4px 6px;scrollbar-width:thin}.wr button{flex:1 0 168px;max-width:300px;border-radius:10px;padding:8px 11px;text-align:left;display:flex;flex-direction:column;font-size:14px;line-height:1.35}.wr button:hover{background:var(--canvas)}.wr [aria-pressed=true]{background:var(--canvas);box-shadow:inset 0 0 0 2px var(--ink)}.wr b{font-weight:600}.wr span{color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.walled .whole.questions{display:block;background:var(--card);overflow:auto;padding:22px 30px 30px}.questions .wh h2{font-size:22px;letter-spacing:-.012em}.two8{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px}.it8{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:17px 0;border-bottom:1px solid var(--rule)}.it8>button{align-self:start;text-align:left;font-size:14px;font-weight:500}.it8 img{width:100%;display:block;border-radius:6px;box-shadow:0 0 0 1px var(--edge);margin-bottom:5px}.it8 p{font-weight:600;font-size:16px;line-height:1.35}.it8 form{display:flex;gap:8px;margin:10px 0 7px}.it8 input{flex:1;min-width:0;border:0;outline:0;background:var(--canvas);border-radius:9px;padding:10px 13px;font:inherit;font-size:15.5px;color:var(--ink)}.it8 input::placeholder{color:var(--ink2)}.it8 input:focus{box-shadow:0 0 0 2px var(--ink)}.it8 .primary{padding:9px 16px;font-size:15px}.it8 .lk8{font-size:14px;font-weight:500;color:var(--ink2)}.ok8{margin-top:7px;font-size:15px;line-height:1.4}.ok8 .how{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;margin-top:6px;color:var(--ink2)}.ok8 .how svg,.ok8 .how .spin{width:16px;height:16px;margin-top:3px;color:var(--pen)}.ok8 strong{display:block;color:var(--ink);font-weight:600}.ok8 .link{display:block;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.all8{flex:none;margin:2px 10px 10px 14px;padding:11px 14px;border-radius:11px;background:var(--card);box-shadow:var(--paper);font-size:15px;font-weight:600;text-align:left}.all8:hover{background:var(--soft2)}
+@media(max-width:900px){.ed.on.walled{display:block;overflow:auto}.walled .whole{height:auto;margin:0 12px 84px;width:auto;padding:14px;overflow:visible}.walled .whole.questions{padding:18px 16px}.wg{flex:none;overflow:visible;order:2;grid-template-columns:repeat(2,minmax(0,1fr))}.wb{grid-template-columns:minmax(0,1fr);gap:12px}.two8{grid-template-columns:minmax(0,1fr)}.it8{grid-template-columns:96px minmax(0,1fr);gap:14px}.all8{margin:8px 16px}}
+
+.peek{position:absolute;inset:0;z-index:210;border-radius:8px;overflow:hidden;background:#fff}.peek[hidden],.peek .pk{position:absolute;left:14px;bottom:14px;background:#fff;color:#16181b;font-size:14.5px;font-weight:600;line-height:1.3;border-radius:9px;padding:8px 13px;box-shadow:0 4px 16px rgba(10,12,14,.28)}
+.dots{display:flex;gap:5px;padding:15px 16px!important}.chat .dots i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--ink2);animation:dot 1.1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}@media(prefers-reduced-motion:reduce){.dots i{animation:none}}
+
+@media(max-width:900px){}
+.wf{height:100%;display:flex;flex-direction:column;gap:16px}#dwspot{flex:1;min-height:200px}.wf .pgrid{flex:none;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:12px}.wf .pcard .four,.wf .pcard .pw,.wf .pn em{display:none}.wf[data-t=ending] .pgrid{width:min(100%,760px);margin:0 auto}.wf .pcard{padding:6px 6px 10px;border-radius:11px}.wf .pn{font-size:14px;padding:8px 4px 0;gap:6px}.wf .pn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wf .going .spin{width:17px;height:17px}
+.busytag span{background:#fff;color:var(--ink);font-weight:500;border-radius:9px;padding:10px 16px;box-shadow:var(--lift);display:flex;gap:10px;align-items:center}
+.panel .ask{padding:2px 8px 8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.panel .ask textarea{padding:13px 10px 8px;min-height:84px}
+.panel .ask .primary{padding:9px 18px}.panel .ask .quiet{padding:9px 12px}
+.panel .tip{padding:22px 24px;font-size:15.5px;line-height:1.46;color:var(--ink2)}.panel .tip b{display:block;color:var(--ink);font-size:22px;font-weight:600;letter-spacing:-.012em;margin-bottom:5px}.panel .grow{flex:1}
+.film>button{position:relative}.film .due{position:absolute;left:12px;top:36px;width:14px;height:14px;color:var(--pen)}
+.chat{flex:1;min-height:0;overflow-y:auto;padding:20px 20px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;scrollbar-width:thin}.chat .top3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:0 4px 8px}.chat h1{font-size:22px;font-weight:600;letter-spacing:-.012em}.chat .link{font-size:14.5px;font-weight:600;text-align:left}
+.chat .m{max-width:92%;background:var(--canvas);border-radius:14px;padding:11px 15px;font-size:15.5px;line-height:1.45;overflow-wrap:anywhere}.chat .m.q{width:92%}.chat .m.q .link{margin-top:6px}.chat .m.q p{font-weight:500}.chat .you{align-self:flex-end;background:var(--ink);color:var(--card)}.chat .you small{display:block;font-size:13.5px;line-height:1.35;opacity:.72;margin-bottom:5px}.chat .wk{display:flex;gap:10px;align-items:center}.chat .wk .spin{color:var(--pen)}
+.chips{display:flex;flex-direction:column;gap:5px;padding:8px 12px 0}.chips:empty{display:none}.chips button{font-size:14px;font-weight:500;text-align:left;padding:6px 12px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--rule)}.chips button:hover{background:var(--soft)}
+.re{flex:1 0 100%;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 4px 0 10px;font-size:14.5px;line-height:1.35;color:var(--ink2);font-weight:500}.re[hidden]{display:none}.re button{width:26px;height:26px;display:grid;place-items:center;flex:none;margin-top:-3px}.re svg{width:15px;height:15px}
+.dock.notes{flex:1;min-height:0;display:flex;flex-direction:column;margin:20px 0 0;background:var(--card);border-radius:14px;box-shadow:var(--paper);max-height:190px}.dock.notes:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.notes label{font-weight:600;font-size:15.5px;padding:14px 20px 0}
+.notes textarea{flex:1;border:0;outline:0;resize:none;background:none;padding:5px 20px 14px;font-size:16px;line-height:1.5;scrollbar-width:thin;color:var(--ink2)}
+@media(max-width:900px){
+ .top{display:flex;padding:0 16px;gap:10px}.co,.lamp{display:none}.steps{gap:10px;width:100%;justify-content:space-between}.steps button{font-size:14.5px}[data-view=deck] .right{position:fixed;bottom:16px;left:16px;z-index:5}[data-view=plan] .right,[data-view=looks] .right{display:none}.right .quiet{display:none}.right .get{margin:0;font-size:0}.right .get::after{content:"Download";font-size:15px}
+.start.on{padding:90px 16px 24px;place-content:start center;overflow:auto}.start .paper{width:92vw;aspect-ratio:3/4}.paper h1{font-size:20cqw;white-space:normal;top:25cqw;left:8cqw}.paper .how{top:70cqw;left:8cqw;right:8cqw}.paper .go{top:86cqw;left:8cqw;padding:12px 20px}.paper svg{display:none}.paper .say{left:8cqw!important;width:84cqw!important}.paper .say:nth-of-type(1){top:12cqw!important}.paper .say:nth-of-type(2){top:104cqw!important}.paper .say:nth-of-type(3){top:118cqw!important}.under0{flex-direction:column;gap:8px}.start .site,.start .stall,.start .files,.start .under0{width:92vw}
+ .read.on,.read.on.done{display:block;padding:12px 16px 28px}.done .lead{display:block}.read h1{font-size:40px}.done .sum{margin-top:16px}.fixes{grid-auto-flow:row;margin-top:24px}.wall{margin-top:26px;gap:16px 12px;grid-template-columns:1fr 1fr!important}
+ .ed.on{display:flex;flex-direction:column;overflow:auto;--w:calc(100vw - 32px)}.ed .drag{display:none}.left{flex:none}.film{flex-direction:row;overflow:auto hidden;padding:4px 12px 8px}.film>button{width:132px;padding:7px;grid-template-columns:minmax(0,1fr)}.film .th,.film .lb .call{grid-column:1}.film .th{grid-row:1}.film .no,.film .lb span:nth-child(2){grid-column:1;grid-row:2;margin-top:6px;text-align:right}.over{margin:0 16px 12px;justify-content:center}
+ .mid1{flex:none;margin:0 16px;padding:0;background:none;border-radius:0;overflow:visible;display:block}.amb{display:none}.mid2{container-type:normal}.dock.say1{padding:14px 0}.nav1{width:100%}.nav1 button{flex:1;height:44px}.panel{flex:none;margin:0 16px 24px}.read1{overflow:visible;-webkit-mask:none;mask:none}
+ .deck .panel{margin:18px 16px 84px}.dock.notes{display:none}
+ .band h1{font-size:40px}
+ .work.on{display:flex;flex-direction:column;overflow:auto}.talk{padding:28px 20px 20px;overflow:visible;flex:none}.canvas{flex:1 0 auto;flex-direction:column-reverse}.hero{height:calc(56vw + 88px);flex:none;padding:20px}.cap{font-size:14px;padding-top:10px}
+ .rail{width:auto;flex-direction:row;overflow:auto hidden;padding:14px 20px}.rail button,.rail .ph{width:132px;grid-template-columns:1fr;text-align:left;gap:5px}.rail .th{order:0}
+ .band{padding-left:20px;padding-right:20px}.outline .mv{opacity:1;pointer-events:auto}.outline{row-gap:44px}
+}
+.count{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px;margin-right:4px;padding:9px 16px 9px 13px;border-radius:10px;background:var(--card);box-shadow:var(--paper);white-space:nowrap;font-variant-numeric:tabular-nums}.count .spin{color:var(--pen);width:18px;height:18px;border-width:2.5px}.count time{color:var(--ink2);font-weight:500}.q .count{background:none;box-shadow:none;padding:0}.count svg{transform:rotate(-90deg)}
+/* while it is being read: unread slides are faded, and the panel asks for what else they have */
+.film .th>img{transition:opacity .4s}.film .un .th>img{opacity:.42}.film .in9 .th>img{animation:in9 .7s ease-out}@keyframes in9{from{opacity:.42}}.ring{width:20px;height:20px;fill:none;stroke:var(--line);stroke-width:3;transform:rotate(-90deg)}.road .m .ring{width:20px;height:20px;stroke:var(--line);stroke-width:3}.ring circle+circle{stroke:var(--pen);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:var(--b);animation:ring .8s ease-out}@keyframes ring{from{stroke-dashoffset:var(--a)}}.film .now .th>img,.film .un.on .th>img{opacity:1}.going .over{display:none}
+.hd1 .wait{margin-top:20px;font-size:15.5px;line-height:1.4;align-items:flex-start;color:var(--ink)}.hd1 .wait .spin{margin-top:3px}.hd1 .sum{margin-top:11px;font-size:16.5px;line-height:1.48}.hd1 .acts{flex-wrap:wrap}
+.more9{flex:none;padding:8px 24px 22px}.more9 b{display:block;font-size:17.5px;font-weight:600;letter-spacing:-.012em}.more9 p{font-size:15.5px;line-height:1.46;color:var(--ink2);margin-top:4px}.more9 .m{margin-top:14px}.more9 label{cursor:pointer;color:var(--ink)}
+.more9 form{display:flex;gap:5px;background:var(--canvas);border-radius:12px;padding:5px;margin-top:13px}.more9 form:focus-within{box-shadow:0 0 0 2px var(--ink)}.more9 input{flex:1;min-width:0;border:0;outline:0;background:none;padding:9px 11px;font-size:15.5px}.more9 button{padding:9px 16px;border-radius:9px;font-size:15px}
+.sheet.empty{background:var(--card)}.desk{min-height:calc(var(--w)/var(--ar))}.deck .desk{min-height:0}
+.ln,.lp{position:absolute;display:block;cursor:pointer}.ln:focus-visible{outline:3px solid var(--pen);outline-offset:2px}.lp{z-index:160;white-space:nowrap;background:#16181b;color:#fff;font-size:13.5px;font-weight:600;line-height:1;padding:8px 11px;border-radius:8px;text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .12s}.lp.on,.lp:focus-visible{opacity:1;pointer-events:auto}.stage.busy .lp,.stage.redo .lp{display:none}@media(hover:none){.lp{opacity:1;pointer-events:auto}}#shl{position:fixed}.full{position:fixed;inset:0;z-index:200;background:#000;cursor:pointer;display:grid;place-items:center;overflow:hidden}.full img{display:block;width:100vw;height:100vh;object-fit:contain}
+@media(min-width:901px){
+.work.frame.on{display:grid;grid-template-columns:var(--rail,206px) minmax(0,1fr) 384px;grid-template-rows:minmax(0,1fr);overflow:hidden}.frame .canvas{display:contents}
+.frame .amb{inset:auto;position:relative;grid-area:1/2;margin:8px 16px 16px 8px;border-radius:18px;background-color:var(--well);filter:none;opacity:1;background-size:0;overflow:hidden}.frame .amb::before{content:"";position:absolute;inset:-12%;background:inherit;background-size:cover;filter:blur(64px) saturate(1.5);opacity:var(--amb)}
+.frame .board,.frame .hero{grid-area:1/2;position:relative;z-index:1;margin:8px 16px 16px 8px;width:auto;height:auto;min-height:0}.frame .hero{padding:24px}.frame .cap{height:auto;padding-top:20px;justify-self:center;color:var(--ink2)}
+.frame .rail{grid-area:1/1;width:auto;padding:4px 8px 16px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;scrollbar-width:thin;background:none}.frame .rail[hidden]{display:none}
+.frame .rail>*{flex:none;width:100%;display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:9px;padding:9px 10px 9px 6px;border-radius:12px;font-size:13.5px;line-height:1.25;text-align:left;margin:0;opacity:1}.frame .rail .no{grid-area:1/1;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}.frame .rail .th{grid-area:1/2;width:100%;height:auto;aspect-ratio:16/9;border-radius:5px;box-shadow:0 0 0 1px var(--edge);margin:0}
+.rail .ck{grid-area:1/2;align-self:end;justify-self:start;margin:0 0 6px 6px;z-index:1;font-style:normal;font-size:12px;font-weight:600;line-height:1;padding:5px 7px;border-radius:5px;background:#fff;color:#16181b;box-shadow:0 1px 5px rgba(10,12,14,.3)}.frame .rail .ph .th{background:var(--soft);color:var(--ink2);box-shadow:none}.frame .rail .ph.next .th{border:0;background:var(--soft2);animation:wait 1.4s ease-in-out infinite alternate}.frame .rail .on{background:var(--card);box-shadow:var(--paper)}.frame .rail .on .th{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--ink)}
+.frame .talk{grid-area:1/3;margin:8px 16px 16px 0;border-radius:18px;background:var(--card);box-shadow:var(--paper);padding:22px 24px 18px}.frame .talk h2{font-size:29px;letter-spacing:-.03em;line-height:1.1}.frame .talk .sub{margin-top:11px;font-size:16.5px;line-height:1.48;color:var(--ink2)}
+}
+.lk{display:grid;grid-template-columns:20px repeat(3,minmax(0,1fr));gap:14px;align-items:center;margin-top:14px}.lk b{font-weight:600}.lk img,.lk i{width:100%;aspect-ratio:16/9;border-radius:7px;object-fit:cover;display:block}.lk img{box-shadow:var(--paper)}.lk i{background:var(--soft);animation:wait 1.6s ease-in-out infinite alternate}
+.pickv.on{display:grid;grid-template-columns:minmax(0,1fr) 384px;overflow:hidden}.pmain{container-type:size;overflow:auto;padding:8px 24px 28px;scrollbar-width:thin}.pmain.busy{opacity:.5}
+.pickv .th{display:block;position:relative;aspect-ratio:var(--ar);container-type:inline-size;overflow:hidden;border-radius:6px;background:var(--canvas)}.pickv .th>img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.chosen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pcard{display:flex;flex-direction:column;text-align:left;background:var(--card);border-radius:14px;box-shadow:var(--paper);padding:8px 8px 15px;line-height:1.35;transition:transform .15s,box-shadow .15s}.pcard:not(.going):hover{transform:translateY(-2px);box-shadow:var(--lift)}.pcard.on{box-shadow:0 0 0 3px var(--pen)}
+.pcard .four{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.pcard .four .th{border-radius:3px}
+.pn{display:flex;align-items:baseline;gap:8px;padding:11px 6px 0;font-size:16.5px}.po{display:block;width:100%;text-align:left}.pcard:not(.going){cursor:pointer}.pn .pick9{margin-left:auto;flex:none;font-size:14.5px;font-weight:600;padding:6px 13px;border-radius:8px;background:var(--canvas)}.pn .pick9:hover{background:var(--pen);color:#fff}.pcard.on .pick9{background:none;color:var(--pent);padding-right:4px}.pcard:not(.on):hover .pick9{background:var(--pen);color:#fff}.pgrid .pn{align-items:center}.pw b{font-weight:600;color:var(--ink)}.pn i{font-style:normal;color:var(--ink2);font-weight:500}.pn b{font-weight:600}.pn em{font-style:normal;font-size:14px;font-weight:600;color:var(--pent);margin-left:auto;white-space:nowrap}.pw{padding:2px 6px 0;font-size:14.5px;line-height:1.4;color:var(--ink2)}
+.going .th{display:grid;place-items:center;color:var(--pen);background:linear-gradient(100deg,var(--canvas) 35%,var(--card) 50%,var(--canvas) 65%) 0 0/300% 100%;animation:sweep 1.8s linear infinite}.going .th .spin{width:22px;height:22px;border-width:2.5px}.going .pn b{font-weight:500;color:var(--ink2)}.going.off .th{animation:none;background:var(--canvas)}@keyframes sweep{from{background-position:100% 0}to{background-position:0 0}}
+.popen{--s:152px;--w:min(calc(100cqw - var(--s) - 20px),calc((100cqh - 132px)*var(--ar)));display:grid;grid-template-columns:var(--s) minmax(0,1fr);gap:20px;height:100%}.alts{overflow:hidden auto;scrollbar-width:none;min-height:0;margin:0 -6px;padding:0 6px 6px;display:flex;flex-direction:column;gap:6px}.alt{flex:none;display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:center;padding:7px;border-radius:10px}.alt i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;font-size:14.5px;font-weight:600;color:var(--ink2)}.alt:hover{background:var(--soft)}.alt.on{background:var(--card);box-shadow:var(--paper)}.alt.on i{background:var(--pen);color:#fff;border-radius:50%}.alt.on .th{outline:2.5px solid var(--ink);outline-offset:3px;border-radius:5px}.which{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:600;color:var(--ink2);margin-bottom:14px}.which i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--pen);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:700}.big9{display:flex;flex-direction:column;align-items:center;gap:18px;min-width:0}.popen .back{align-self:flex-start;flex:none;white-space:nowrap;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15.5px;padding:8px 12px 8px 8px;margin-left:-8px;border-radius:9px}.popen .back:hover{background:var(--soft)}
+.pshow{width:var(--w);flex:none;border-radius:8px!important;box-shadow:var(--lift)}.five{display:grid;grid-template-columns:repeat(5,minmax(0,112px));gap:10px}.five button{border-radius:6px}.five .on .th{box-shadow:0 0 0 2px var(--desk),0 0 0 4.5px var(--ink)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--pen)}.road button.link{font-weight:600}
+.facts>div{border-top:1px solid var(--rule);padding:13px 0 12px}.facts h2{font-size:15.5px;font-weight:600}.facts .dots{padding:0!important;justify-content:flex-start}.facts p,.facts .dots{font-size:14.5px;line-height:1.4;color:var(--ink2);margin-top:6px}
+.road{list-style:none;margin-top:20px}.road li{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 12px;padding:0 0 18px;font-size:16px;line-height:1.35;color:var(--ink3)}.road li::before{content:"";position:absolute;left:10px;top:24px;bottom:2px;width:2px;border-radius:2px;background:var(--rule)}.road li:last-child::before{display:none}.road .m{width:22px;height:22px;display:grid;place-items:center}.road li:not(.ok):not(.on) .m::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.road .ok{color:var(--ink2)}.road .on{color:var(--ink);font-weight:600}.road small{display:block;font-size:14.5px;font-weight:400;color:var(--ink2);margin-top:2px}.road time,.road em{font-style:normal;font-size:14.5px;font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums}.road em{grid-column:2}.road .m svg{width:18px;height:18px;fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.road .spin{color:var(--pen)}
+/* pick a style: covers on the left, real examples in the middle, its style guide on the right */
+/* the style step: three tabs, templates drawn in the page */
+.soon{height:100%;display:grid;place-content:center;justify-items:center;gap:16px;font-size:17px;color:var(--ink2)}.ph2{padding:9px 10px 9px 35px}.ph2 .th{display:block;aspect-ratio:var(--ar);border-radius:5px;background:var(--soft2);box-shadow:none!important;animation:wait 1.4s ease-in-out infinite alternate}
+.mx{padding:0 24px 20px}.mx .hint{font-size:14.5px;line-height:1.45;color:var(--ink2);padding-bottom:14px}.mr{border-top:1px solid var(--rule);padding:13px 0 12px}.mr h2{font-size:15.5px;font-weight:600;letter-spacing:-.005em;line-height:1.3}.mr p{font-size:14.5px;line-height:1.4;color:var(--ink2);margin-top:7px;text-wrap:pretty}.mh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ls{display:flex;gap:3px;flex:none}.ls button{width:31px;height:31px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink2)}.ls button:hover{background:var(--canvas)}.ls button[aria-pressed=true]{background:var(--acc);color:var(--acct)}
+.dots{display:flex;gap:5px}.dots i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+.wd{display:grid;gap:6px}.wd h2{margin-bottom:5px}.wd button{text-align:left;padding:11px 14px;border-radius:10px;background:var(--canvas);font-size:16.5px;font-weight:600;line-height:1.3;letter-spacing:-.01em}.wd button:hover{box-shadow:inset 0 0 0 1.5px var(--line)}.wd button[aria-pressed=true]{background:var(--acc);color:var(--acct)}.wd input{border:0;border-bottom:1px solid var(--line);background:none;padding:11px 2px;font-size:16px;outline:0;width:100%}.wd input:focus{border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+/* the templates: every size is a share of the slide's width, so a thumbnail and the big one are the same drawing */
+.tp{position:absolute;inset:0;background:var(--g);color:var(--i);overflow:hidden;border-radius:inherit;line-height:1.3;text-align:left;font-weight:400}.tp>*{position:absolute}.tp .bg{inset:0;background:center/cover}.tp .bg.clear{clip-path:inset(25% 0 0 0)}
+.tp h3{left:5%;right:calc(5% + var(--lw) + 3cqw);top:10.5%;font:700 4cqw/1.08 var(--tf);letter-spacing:-.02em;margin:0;text-wrap:balance}.tp .kk{left:5%;top:5%;font-size:1.9cqw;color:var(--ds)}.tp .lo{right:5%;top:6%;height:var(--lh);width:var(--lw);object-fit:contain;object-position:right top}.tp .pg{right:5%;bottom:3.6%;font-size:1.6cqw;color:var(--ds)}
+.tp .col{left:5%;top:28%}.tp .pts{list-style:none;display:grid;gap:2.8cqw}.tp .pts b{display:block;font:700 2.9cqw/1.2 var(--tf)}.tp .pts span{display:block;font-size:2.2cqw;line-height:1.3;margin-top:.3cqw}.tp.y-product .pts{gap:2.4cqw}.tp.y-sheet .pts{gap:2cqw}
+.tp .ph1{background:color-mix(in srgb,var(--a) 45%,var(--g)) center/cover}.tp .rd{border-radius:1.4cqw}.tp .std{left:5%;right:calc(5% + var(--lw) + 3cqw);top:20%;font-size:2.5cqw}
+.tp .fade{inset:0;background:linear-gradient(var(--g) 12%,color-mix(in srgb,var(--g) 72%,transparent) 38%,transparent 72%)}
+.tp .huge{left:5%;top:19%;font:700 8.6cqw/.98 var(--tf);letter-spacing:-.04em;white-space:nowrap}.tp.y-poster .ph1~.lo{right:auto;left:5%;top:auto;bottom:7%}.tp.y-poster .ph1~.pg{display:none}
+.tp .pnl{left:5%;right:5%;top:25%;bottom:9.5%;background:var(--p)}.tp.y-sheet .pts,.tp.y-sheet .tm,.tp.y-sheet .cap1{color:var(--pi)}
+.tp .ct{inset:0;width:100%;height:100%;font-size:21px}.tp.y-sheet .ct{left:6%;top:9.5%;width:88%;height:82%}.tp .n7{left:5%;top:27%;width:19%}.tp.y-sheet .n7{left:8%;top:33%}.tp .n7 b{display:block;font:700 8cqw/1 var(--tf);letter-spacing:-.04em}.tp .n7 span{display:block;font-size:2.3cqw;line-height:1.25;margin-top:.8cqw}
+.tp .tm{left:5%;right:5%;top:29%;display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw}.tp.y-sheet .tm{left:9%;right:9%;top:31%}.tp .pp{height:21cqw;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}.tp.y-sheet .pp{height:17cqw}.tp .pp svg{height:100%;display:block}.tp .tm b{display:block;font:700 2.8cqw/1.2 var(--tf);margin-top:1.1cqw}.tp .tm span{font-size:2.2cqw}.tp .lg{display:flex;gap:1cqw;margin-top:1cqw}.tp .lg i{width:6cqw;height:1.9cqw;border-radius:.3cqw;background:var(--d);opacity:.45}
+.tp .big{left:4.6%;top:31%;font:700 23cqw/1 var(--tf);letter-spacing:-.05em}.tp.y-sheet .big{left:8.5%;top:28%;font-size:21cqw}.tp .cap1{left:5%;top:75%;width:44%;font-size:2.9cqw;line-height:1.2}.tp.y-sheet .cap1{left:9%;top:73%}.tp.y-poster.k4 .big{top:20%;font-size:30cqw}
+.gd{padding:0 24px 24px}.gd h2{font-size:15.5px;font-weight:600;letter-spacing:-.005em;border-top:1px solid var(--rule);padding-top:17px;margin:19px 0 11px}.gd>h2:first-child{margin-top:0}.gd p{font-size:15.5px;line-height:1.46;color:var(--ink2);text-wrap:pretty}
+.sws{list-style:none;display:grid;gap:8px}.sws li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;font-size:15px;line-height:1.35;color:var(--ink2)}.sws.bare{grid-template-columns:repeat(3,minmax(0,1fr))}.sws.bare li{display:block}.sws.bare span{display:none}.sws.bare i{height:56px}.sws i{font-style:normal;font-size:13px;font-weight:600;height:46px;border-radius:9px;display:flex;align-items:flex-end;padding:6px 9px;box-shadow:inset 0 0 0 1px var(--edge);font-variant-numeric:tabular-nums}.sws b{display:block;font-weight:600;color:var(--ink)}
+.fn span{display:block;font-size:30px;line-height:1.15;letter-spacing:-.015em;overflow-wrap:anywhere}.fn p{margin-top:3px}.fn+.fn{margin-top:14px}
+/* what it's doing, as it does it: each step gets ticked off by the pen */
+.did{list-style:none;display:grid;gap:9px;font-size:15.5px;line-height:1.4}.did li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;color:var(--ink3)}.did li.now{color:var(--ink);font-weight:600}
+.did svg{width:22px;height:22px;overflow:visible;fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.did time{font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.ink path{stroke-dasharray:1;animation:ink .8s ease-out both}.sheet.shot{overflow:visible}
+.talk h3{font-size:16px;font-weight:600;margin:20px 0 9px}.own{list-style:none;display:grid;gap:9px;font-size:16px;line-height:1.4;padding-bottom:18px;border-bottom:1px solid var(--rule)}.own li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;font-weight:500}.own .ok{color:var(--ink3);font-weight:400}.own .nn{width:21px;height:21px;border-radius:50%;background:var(--pen);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}.own svg{width:20px;height:20px;fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.rail .due1 .no::after{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--pen);margin:7px 0 0 auto}
+.did path{stroke-dasharray:1}.did .just path{animation:ink .35s ease-out both}.did .now path{animation:scrib 1.5s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes scrib{0%{stroke-dashoffset:1}55%,70%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+.hd1 .did{margin-top:20px}.hd1 .did+.link{margin-top:16px;font-size:15.5px}.plan .did{margin-top:16px}.talk .did{margin-top:18px}
+.plan .said{font-weight:600;text-wrap:pretty}
+.outline.busy li{pointer-events:none}.outline.busy .old{opacity:.34}.outline.busy .meta{cursor:default}.outline .t0,.outline .v0{padding:4px 6px;display:block}.kp{display:flex;gap:7px;align-items:flex-start;font-size:14px;line-height:1.35;font-weight:500;color:var(--ink);padding:5px 6px 2px}.kp svg{width:15px;height:15px;flex:none;margin-top:2px;fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.outline .land{animation:land .4s cubic-bezier(.2,.8,.3,1) both}
+@keyframes land{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.wf{height:auto}#dwspot{flex:none;height:64vw}.wf .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.wf .pn b{display:none}.pickv.on{display:block;overflow:auto;padding-bottom:84px}.pmain{container-type:inline-size;overflow:visible;padding:8px 16px 16px}.popen{--w:100cqw;display:block;height:auto}.alts{flex-direction:row;overflow:auto hidden;margin-bottom:14px;align-items:center}.alt{width:112px}.alts .back{margin:0}.five{width:100%}.pgrid,.chosen{grid-template-columns:minmax(0,1fr)}.pickv .panel{margin:8px 16px}#picks>button{width:150px;display:grid;grid-template-columns:16px minmax(0,1fr)}#picks .th{width:100%;height:auto;aspect-ratio:16/9;grid-area:1/2}.styles .desk{min-height:0}.tabs{width:100%;margin-bottom:14px}.tabs button{flex:1}.ls button{width:36px;height:36px}#picks .no{grid-area:1/1}#picks .nm1{grid-area:2/2}.egs{padding:14px 16px 4px}.egs button{width:auto;flex:1;min-width:0}.styles .panel{margin-bottom:92px}.frame .amb{display:none}.count{display:none}.frame .board{height:auto}.styles .mid1{overflow:visible}.menu{top:auto;bottom:calc(100% + 8px);right:auto;left:0}
+.fwd{position:fixed;z-index:5;left:16px;right:16px;bottom:16px;margin:0;padding:14px;box-shadow:var(--lift)}#v-slide .panel{margin-bottom:92px}.read.on.done{padding-bottom:96px}#v-plan.on{display:flex;flex-direction:column-reverse;justify-content:flex-end;overflow:auto;padding-bottom:78px}#v-plan>*{flex:none}#v-plan .panel{margin:8px 16px}#outline{--c:2!important;margin:0;padding:8px 16px;overflow:visible}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.spin{animation:none!important}}
+</style>
+</head>
+<body data-view="start">
+<header class="top">
+  <span class="co" id="co">Pitch deck</span>
+  <nav aria-label="Steps"><ol class="steps" id="steps">
+    <li><button data-v="start">Upload<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path class="pen" stroke-width="3" vector-effect="non-scaling-stroke" d="M1,5 C28,2 66,2 99,4"/></svg></button></li><li><button data-v="read">Feedback<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path class="pen" stroke-width="3" vector-effect="non-scaling-stroke" d="M1,5 C28,2 66,2 99,4"/></svg></button></li><li><button data-v="plan">Plan<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path class="pen" stroke-width="3" vector-effect="non-scaling-stroke" d="M1,5 C28,2 66,2 99,4"/></svg></button></li>
+    <li><button data-v="looks">Design<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path class="pen" stroke-width="3" vector-effect="non-scaling-stroke" d="M1,5 C28,2 66,2 99,4"/></svg></button></li><li><button data-v="deck">Final Deck<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path class="pen" stroke-width="3" vector-effect="non-scaling-stroke" d="M1,5 C28,2 66,2 99,4"/></svg></button></li></ol></nav>
+  <div class="tail"><div class="right" id="right"></div><span class="count" id="count" role="status" hidden></span><button class="primary fwd" id="toPlan" hidden><span>Next: Make the Plan</span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="primary fwd" id="lookOk" hidden><span>Next: Cover</span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="primary fwd" id="storyOk" hidden><span>Next: Pick a Style</span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="lamp" id="lamp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></g></svg></button></div>
+</header>
+<main>
+<div class="held" id="held" role="alert" hidden></div>
+<section class="view start on" id="v-start">
+  <label class="paper" id="drop" tabindex="0"><h1>Drop your deck</h1><span class="how" id="how">PDF or .pptx. However rough it is.</span><span class="go">Choose a file</span>
+    <p class="say" style="left:57cqw;top:4cqw;width:30cqw">We’ll go through it like an investor would</p><p class="say" style="left:58cqw;top:35.6cqw;width:36cqw">Then tell you what’s good, what’s confusing and what to change</p><p class="say" style="left:58cqw;top:46.6cqw;width:36cqw">And put together a better version</p>
+    <svg viewBox="0 0 1140 641" aria-hidden="true"><g class="pen" stroke-width="4"><path stroke-width="6" d="M722,314 C810,304 940,304 1034,310 C950,314 840,318 770,328"/><path d="M780,112 Q818,130 832,168 M838,152 L832,168 L817,160"/><path d="M641,412 C635,436 635,450 641,470 M641,538 C636,550 636,560 641,570"/></g></svg>
+    <input type="file" id="pick" multiple hidden accept=".pdf,.pptx,.ppt,.key,.xlsx,.xls,.csv,.png,.jpg,.jpeg,.webp"></label>
+  <div class="stall" id="off" hidden><b>This page isn’t running</b><p>Your work is saved. Open Claude Code or Codex and say:</p><div class="say">continue my deck<button type="button" id="offCopy">Copy</button></div></div>
+  <ul class="files"></ul>
+  <form class="site" id="siteForm" hidden><input class="field" id="site" placeholder="yourcompany.com" aria-label="Your website" autocomplete="url" spellcheck="false"><button class="primary" id="startBtn">Start</button></form>
+  <div class="under0" id="under0"><span>No deck yet? <button class="link" id="noDeck">Start from your website</button></span><span class="qual" id="qual0" hidden></span><span id="who">Read by your own Claude Code or Codex. Nothing is uploaded to us.</span></div>
+</section>
+
+<section class="view read" id="v-read"><div id="verdict"></div><div class="wall" id="wall"></div></section>
+
+<section class="view ed one" id="v-slide">
+  <div class="left"><div class="film" id="side"></div><button class="over" data-go="read"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7v5H4zM13.500 5h7v5h-7zM4 14h7v5H4zM13.500 14h7v5h-7z"/></svg>Overview</button><div class="drag"></div></div>
+  <div class="mid1"><div class="amb" id="amb1"></div><div class="mid2"><div class="desk" id="desk"><div id="one"></div></div>
+    <div class="dock say1" id="say1"><div class="nav1"><button id="prevSlide" aria-label="Previous slide" title="Previous slide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nextSlide" aria-label="Next slide" title="Next slide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="primary go1" id="nextStep" hidden><span>Next: Make the Plan</span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div></div>
+  <aside class="panel"><div class="read1" id="read1"><div class="hd1" id="hd1"></div><ol class="notes1" id="notes1"></ol></div>
+    <div class="more9" id="more9" hidden></div><div class="reply" id="replyBox"><textarea id="push" rows="1" aria-label="Reply about this slide"></textarea></div></aside></section>
+
+<section class="view work" id="v-work">
+  <div class="talk room"><div id="talk"></div><div class="grow"></div>
+    <div class="have"><div class="row"><span id="haveText"></span><label class="quiet" tabindex="0">Add files<input type="file" class="more" multiple hidden></label></div><ul class="files"></ul></div>
+  </div>
+  <div class="canvas"><div class="amb" id="amb4"></div><div class="rail" id="rail" hidden></div><div class="hero"><div class="slide" id="hero"></div><p class="cap" id="cap"></p></div></div>
+</section>
+
+<section class="view plan" id="v-plan"><ol class="outline" id="outline"></ol>
+<aside class="panel"><div class="hd1"><h1 id="planHd">Let’s do this</h1><p class="take said" id="say0" hidden></p><p class="take" id="line"></p><div id="planWait" role="status" hidden></div></div><div class="first" id="planFix" hidden></div><div class="spine" id="spine" hidden><div class="sh"><h2>Just the titles</h2><div class="acts0"><button class="link" id="addSlide">Add a slide</button></div></div><p>Read straight down, they should tell your story.</p><ol id="titles"></ol></div><div class="need" id="need" hidden></div><div class="grow"></div>
+<div class="foot"><div class="ask"><textarea id="storyNote" rows="2" aria-label="What you’d change about the plan"></textarea><button class="primary" id="planSend">Send</button></div></div></aside></section>
+
+<section class="view pickv" id="v-looks"><div class="pmain" id="pmain"></div>
+  <aside class="panel"><div class="read1" id="guide"></div>
+    <div class="ask" id="lookAsk"><textarea id="lookText" rows="1" aria-label="What you’d change"></textarea><button class="primary" id="lookSend">Send</button></div></aside></section>
+
+<section class="view ed deck" id="v-deck">
+  <div class="whole" id="all9"></div>
+  <div class="left"><button class="all8" id="all8">All slides</button><div class="film" id="strip"></div><div class="drag"></div></div>
+  <div class="mid1"><div class="amb" id="amb2"></div><div class="mid2"><div class="stagewrap" id="stagewrap"><div class="stage" id="stage"><img id="big" alt=""><div class="busytag"><span><i class="spin"></i>Updating your slide</span></div><div class="redotag"><i class="spin"></i>Changing this slide</div><div id="lps"></div><div class="asks" id="asks"></div><div id="ring9"></div><form class="say9" id="say9" hidden></form><div class="peek" id="peek" hidden></div></div></div>
+    <div class="dock notes" id="notes"><label for="notesText">Speaker notes</label><textarea id="notesText" aria-label="Speaker notes" placeholder="What you’ll say on this slide"></textarea></div></div></div>
+  <aside class="panel"><div class="top3" id="ph9"></div><div class="chat" id="chat" aria-live="polite"></div><button class="nextq" id="nextq" hidden></button><div class="chips" id="chips"></div><div class="qcard" id="qcard" hidden></div>
+    <div class="ask" id="ask"><div class="re" id="re" hidden></div><textarea id="askText" rows="1" aria-label="Ask for a change"></textarea><button class="primary" id="askBtn">Send</button></div><div class="alt9" id="alt9" hidden></div><div class="left9" id="left9" hidden></div></aside>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="full" id="show" hidden><img alt=""><div id="shl"></div></div>
+<div class="full zoom" id="zoom" hidden><img alt=""></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=(p,b)=>fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const lamp=()=>{const n=document.documentElement.dataset.theme==='night';$('lamp').title=n?'Day mode':'Night mode';$('lamp').setAttribute('aria-label',$('lamp').title)};
+$('lamp').onclick=()=>{const t=document.documentElement.dataset.theme==='night'?'day':'night';theme(t);try{localStorage.setItem('deck-theme',t)}catch(e){}lamp()};lamp();
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),Math.max(2600,t.length*60))};
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+/* redraw a region only when its html changes, so typing, focus and animation survive polling */
+const put=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
+let S={},view='',home='',cur=0,busy=false;
+const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ---- where the founder should be ---- */
+const hasDeck=()=>!!(S.started&&S.started.deck);
+function phase(s){if(s.deck)return'deck';if(s.choice)return'work';if(s.options||s.approved)return'looks';if(s.story||s.reply&&s.started&&s.started.deck)return'plan';if(!s.started)return'start';
+ return s.started.deck&&!(s.questions&&!s.answers)?readAt(s):'work'}
+/* the read happens on the slides themselves, from the moment the deck lands. Only a file that won't open gets its own page */
+const readAt=s=>s.original&&s.original.error?'read':'slide';
+const ORDER=['start','read','plan','looks','deck'],STEP={start:'start',read:'read',slide:'read',plan:'plan',looks:'looks',deck:'deck'};
+function stepOf(){const s=S;return s.deck||s.choice?'deck':s.options||s.approved?'looks':s.story||s.answers||s.reply?'plan':hasDeck()?'read':'start'}
+function go(v){if(v==='deck'&&view!=='deck')wall='slides';view=v;document.body.dataset.view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));steps();
+ if(v==='deck')show(cur);if(v==='plan'){planFit();document.querySelectorAll('#outline textarea').forEach(grow)};if(v==='read')wallCols();if(v==='looks')drawLooks();if(v==='slide')drawOne()}
+/* the way forward is always the same button in the same place */
+function ahead(){const rd=S.read||{};{const g=view==='looks'&&S.options&&(S.choice||!S.lookNote)?lookGo():'';$('lookOk').hidden=!g;$('lookOk').firstElementChild.textContent=g}$('toPlan').hidden=!(['read','slide'].includes(view)&&rd.done&&hasDeck()&&!S.approved);$('toPlan').firstElementChild.textContent=S.reply?'Back to the Plan':'Next: Make the Plan';
+ $('storyOk').hidden=!(view==='plan'&&S.story&&(!S.planNote||S.approved)&&(!S.approved||planEdited()));
+ /* while there is nothing to press, the same spot says what is being made, and for how long */
+ const n=((S.original||{}).slides||[]).length,k=doneN(),c=2*Math.PI*8,ready=['toPlan','lookOk','storyOk'].some(i=>!$(i).hidden),w=ready||isHeld()?'':hasDeck()&&!rd.done?(!n?'Opening your deck':!k?`Reading ${n} slides`:k<n?`Read ${k} of ${n}`:'Finishing up'):S.deck?'':S.planNote&&!S.approved?'Reworking the plan':S.reply&&!S.story?'Making your plan':S.lookNote?'Making that change':S.choice?'Building your deck':S.approved&&!S.options?'Designing your styles':S.options&&!full()?`Drawing your ${loaded('cover')?'endings':'covers'}`:'';
+ $('count').hidden=!w;if(w)put($('count'),(k&&!rd.done&&k<n?`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="2.6" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="var(--line)"/><circle cx="10" cy="10" r="8" stroke="var(--pen)" stroke-linecap="round" stroke-dasharray="${c*k/n} ${c}"/></svg>`:`<i class="spin"></i>`)+`<span>${w}</span><time id="clock5"></time>`);tick()}
+$('toPlan').onclick=()=>S.reply?go('plan'):sendReply();
+function steps(){ahead();$('co').textContent=S.company||'Pitch deck';const at=view==='work'?stepOf():STEP[view],n=ORDER.indexOf(stepOf());
+ document.querySelectorAll('#steps button').forEach(b=>{const v=b.dataset.v,i=ORDER.indexOf(v);b.parentNode.hidden=v==='read'&&!!S.started&&!hasDeck();
+  b.disabled=i>n;b.classList.toggle('on',v===at);v===at?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=b.dataset.v;
+ if(v==='start')return go(v);if(v==='read')return go(readAt(S));const has={plan:S.story||S.reply,looks:S.options||S.approved,deck:S.deck}[v];go(has?v:home)};
+
+/* ---- files ---- */
+const KINDS={deck:'Deck',model:'Financial model',logo:'Logo',photo:'Photo',other:'Other'};
+const isDeck=n=>/\.(pdf|pptx?)$/i.test(n);
+function drawFiles(){const main=S.started&&S.started.deck,h=(S.uploads||[]).filter(u=>u.name!==main).map(u=>`<li><div class="pic ${u.kind==='logo'?'logo':''}"${u.thumb?` style="background-image:url('${u.thumb}')"`:''}>${u.thumb?'':esc(u.name.split('.').pop().toUpperCase().slice(0,4))}</div><div class="nm" title="${esc(u.name)}">${esc(u.name)}</div><select data-n="${esc(u.name)}" aria-label="What is ${esc(u.name)}?">${Object.entries(KINDS).map(([k,l])=>`<option value="${k}"${k===u.kind?' selected':''}>${l}</option>`).join('')}</select><button class="x" data-r="${esc(u.name)}" aria-label="Remove ${esc(u.name)}">×</button></li>`).join('');
+ document.querySelectorAll('.files').forEach(f=>put(f,f.closest('#v-start')&&S.started?'':h));
+ const n=(S.uploads||[]).length,w=S.site&&S.site.host||S.started&&S.started.website;
+ $('haveText').textContent=[w,n?n+(n===1?' file':' files'):''].filter(Boolean).join(' and ')||'Nothing added yet';
+ $('how').textContent=S.started?'This starts over. Your current one is set aside, not deleted.':'PDF or .pptx. However rough it is.'}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.n)api('/api/upload-kind',{name:t.dataset.n,kind:t.value}).then(poll);
+ if(t.classList.contains('more')){upload([...t.files]);t.value=''}});
+document.addEventListener('click',e=>{const n=e.target.dataset.r;if(n)api('/api/remove',{name:n}).then(poll)});
+document.addEventListener('keydown',e=>{const l=e.target;if(l.tagName==='LABEL'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();l.querySelector('input').click()}});
+function sendFile(f,onp,starting){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const x=new XMLHttpRequest();x.open('POST','/api/upload');x.setRequestHeader('Content-Type','application/json');
+ x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);x.onload=()=>x.status===200?ok():no();x.onerror=no;x.send(JSON.stringify({name:f.name,starting,data:fr.result.split(',')[1]||''}))};fr.readAsDataURL(f)})}
+async function upload(list,starting){const ul=document.querySelector('.view.on .files');for(const f of list){const li=document.createElement('li');
+ li.innerHTML=`<div class="pic">${esc(f.name.split('.').pop().toUpperCase().slice(0,4))}</div><div class="nm">${esc(f.name)}</div><div class="prog"><i></i></div>`;ul&&ul.appendChild(li);
+ try{await sendFile(f,r=>li.querySelector('i').style.width=r*100+'%',starting)}catch(e){li.remove();toast('Couldn’t add '+f.name+'. Try it again.');return false}li.remove()}if(!starting)await poll();return true}
+/* dropping a deck is the start button */
+const clean=n=>n.replace(/[^\p{L}\p{N}_.\- ]+/gu,'_').slice(0,120);
+async function dropped(list){if(!list.length)return;
+ if(view!=='start')return upload(list);
+ if(list.some(f=>/\.key$/i.test(f.name)))return toast('Keynote files won’t open here. In Keynote, export it as a PDF or PowerPoint, then drop that here.');
+ const early=S.started?[]:(S.uploads||[]).map(u=>u.name),deck=list.find(f=>isDeck(f.name));
+ if(!deck){await upload(list);return toast('Got it. Now drop the deck itself, or start from your website.')}
+ $('how').textContent='Opening '+deck.name;busy=true;
+ if(await upload([...list.filter(f=>f!==deck),deck],true))await begin({files:[...early,...list.map(f=>clean(f.name))],website:''},clean(deck.name));else{busy=false;drawFiles()}}
+async function begin(body,deck){busy=true;qi=0;PB={};A1={};follow=true;
+ S={...S,started:{website:body.website,deck},status:{stage:'reading',text:deck?'Opening your deck':'',stage_at:Date.now()/1000},waiting:0};for(const k of['original','read','reply','planNote','site','questions','answers','story','approved','options','choice','draft','deck'])S[k]=null;
+ at1=null;home=deck?'slide':'work';go(home);draw();
+ try{await api('/api/start',body)}catch(x){toast('This page lost its connection.')}busy=false;poll()}
+$('pick').onchange=e=>{const l=[...e.target.files];e.target.value='';dropped(l)};
+addEventListener('dragover',e=>{if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();$('drop').classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();$('drop').classList.remove('over');if(['start','read','work'].includes(view))dropped([...e.dataTransfer.files])});
+$('noDeck').onclick=()=>{$('siteForm').hidden=false;$('under0').hidden=true;$('site').focus()};
+$('siteForm').onsubmit=e=>{e.preventDefault();const w=$('site').value.trim();if(!w)return $('site').focus();begin({website:w,files:S.started?[]:(S.uploads||[]).map(u=>u.name)})};
+
+/* ---- the pen ---- */
+/* marks are drawn on a 1600-wide slide. Loops overshoot themselves so they read as drawn by hand */
+const loop=(x,y,w,h)=>`M${x+w*.62},${y-3} C${x+w*.2},${y-9} ${x-9},${y+h*.18} ${x-6},${y+h/2} C${x-3},${y+h+9} ${x+w*.3},${y+h+8} ${x+w*.58},${y+h+5} C${x+w+13},${y+h-2} ${x+w+11},${y+h*.16} ${x+w*.74},${y} C${x+w*.6},${y-7} ${x+w*.46},${y-6} ${x+w*.34},${y+1}`;
+/* one red pen on every slide. Its white edge is what keeps it visible on dark photos and on red */
+const inked=new Set();
+function marks(notes,ar,key){const H=1600/ar,P=b=>[b[0]*1600,b[1]*H,b[2]*1600,b[3]*H];let gs='',nums='';
+ (notes||[]).forEach((n,i)=>{if(!n.at)return;let d='';const [x,y,w,h]=P(n.at.box),k=n.at.kind,L=n.at.lines.map(P);
+  if(k==='strike'){L.slice(0,5).forEach(([a,b,c,e])=>d+=`M${a-6},${b+e*.6} C${a+c*.3},${b+e*.4} ${a+c*.6},${b+e*.68} ${a+c+8},${b+e*.44} `)}
+  else if(k==='underline')L.forEach(([a,b,c,e])=>d+=`M${a},${b+e+5} C${a+c*.3},${b+e+1} ${a+c*.7},${b+e+2} ${a+c+6},${b+e+6} `);
+  else if(k==='bracket')d+=`M${x+w+8},${y-4} C${x+w+22},${y+h*.2} ${x+w+22},${y+h*.8} ${x+w+8},${y+h+4} `;
+  else{const l=Math.max(8,x-14-Math.min(w*.03,10));d+=loop(l,y-6,Math.min(x+w+16+Math.min(w*.06,30),1588)-l,h+12)+' ';}
+  const id=key+n.title,nw=key&&!inked.has(id);if(nw)setTimeout(()=>inked.add(id),900);
+  gs+=`<g data-n="${i}"${nw?' class="ink"':""}><path class="case" pathLength="1" stroke-width="13" d="${d}"/><path class="pen" pathLength="1" stroke-width="6" d="${d}"/></g>`;
+  nums+=`<span class="num" data-n="${i}" style="left:${n.at.num[0]*100}%;top:${n.at.num[1]*100}%">${n.at.no||i+1}</span>`});
+ return`<svg viewBox="0 0 1600 ${H}" aria-hidden="true">${gs}</svg>${nums}`}
+const callOf=n=>((S.read||{}).slides||[]).find(x=>x.n===n)||{};
+const CROSS=()=>`<svg viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><path class="case" stroke-width="6" vector-effect="non-scaling-stroke" d="M8,9 L152,82 M150,7 L10,84"/><path class="pen" stroke-width="3" vector-effect="non-scaling-stroke" d="M8,9 L152,82 M150,7 L10,84"/></svg>`;
+function mini(n,url,extra=''){const c=callOf(n),best=S.read&&S.read.best===n,off=c.call==='Cut';
+ return`<button class="mini${off?' off':''}" data-s="${n}"${extra}><span class="th"><img src="${url}" alt="Slide ${n}">${best?`<svg viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><path class="pen" stroke-width="4" vector-effect="non-scaling-stroke" d="${loop(-3,-4,166,98)}"/></svg>`:''}${off?CROSS():''}</span><span class="lb"><span class="call ${c.call||''}">${c.call||''}${best?', your best':''}</span><span>${n}</span></span></button>`}
+const gap=(m,i)=>`<button class="mini gap" data-s="m${i}"><span class="th">${esc(m.name)}</span><span class="lb"><span class="call">Missing</span></span></button>`;
+
+/* ---- the read ---- */
+const W=()=>S.worker||{};
+/* the last few things it really did, newest at the bottom */
+const TICK='<svg viewBox="0 0 22 22" aria-hidden="true"><path pathLength="1" d="M4,12 L9,17 L19,5"/></svg>',SCRIB='<svg viewBox="0 0 22 22" aria-hidden="true"><path pathLength="1" d="M2,13 C4,3 8,3 8,11 S12,19 14,10 S19,4 20,11"/></svg>';
+const live=()=>W().live||{};
+function did(clock,most=5){const st=S.status||{},a=[...(st.log||[]).filter(x=>x.at>=(st.stage_at||0)-1),...(live().steps||[])].sort((x,y)=>x.at-y.at).filter((x,i,l)=>!i||l[i-1].text!==x.text).slice(-most);
+ if(!a.length)a.push({text:st.text||'Opening your deck'});
+ return`<ol class="did">${a.map((x,i)=>{const now=i===a.length-1;return`<li class="${now?'now':i===a.length-2?'just':''}">${now?SCRIB:TICK}<span>${esc(x.text)}</span>${now&&clock?`<time id="${clock}"></time>`:''}</li>`}).join('')}</ol>`}
+/* every step of what is happening now: what is done, where it is, what is still to come. Counts come from what really exists */
+/* a counted step fills as it goes, from where it last was */
+const ring=(t,p)=>{const a=ring[t]||0;ring[t]=p;return`<svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="1" style="--a:${1-a};--b:${1-p}"/></svg>`};
+function road(clock){const m=S.making||{},got=live().plan||[],n=x=>(x||[]).length,total=n((S.approved||S.story||{}).slides),o=S.options||{},so=n((S.sofar||{}).styles),d=some(S.draft).length,ck=n(S.checking),rd=S.read||{},of1=n((S.original||{}).slides),sorted=(live().steps||[]).some(x=>/order|new plan/.test(x.text)),sk=Math.max(so,(live().styles||0)-1),nt=((S.review||{}).slides||[]).flatMap(s=>s.notes);let r;
+ if(S.choice)r=[['Set up your style',d||n(m.looks)],['Build the slides',total&&d>=total&&!ck,d,total,ck?`drawn, checking ${ck}`:''],['Check every slide and fix what we find',!!S.deck,nt.filter(x=>x.fixed).length,nt.length,'fixed'],['Your deck is ready to edit',!!S.deck]];
+ else if(S.approved)r=[['Pick colors, type and pictures',so||live().styles||S.options,m.found,0,m.found===1?'picture':'pictures'],['Design six slide styles',S.options,sk,6],['Draw six covers',n(o.covers),Math.min(6,n(m.covers)),6],['Draw the ending slides',n(o.endings),Math.min(3,n(m.endings)),3],['You pick your slides, cover and ending',0]];
+ else if(S.planNote)r=[['Read your note',n(got)||sorted],['Rewrite the slides it touches',0,n(got),total],['You check the new plan',0]];
+ else if(hasDeck()&&!rd.done&&!S.reply)r=[['Look at every slide',of1&&n(live().looked)>=of1||doneN()>0,n(live().looked),of1],['Write notes on each one',of1&&doneN()>=of1,doneN(),of1],['Add up the whole deck',0],['You go through it',0]];
+ else r=[['Go through your answers',n(got)||sorted],['Work out the order',n(got)],['Write each slide',0,n(got)],['You check the plan',0]];
+ const at=r.findIndex(x=>!x[1]),last=(live().steps||[]).slice(-1)[0],lg=((S.status||{}).log||[]).slice(-1)[0],now=last&&(!lg||last.at>=lg.at)?last.text:lg&&lg.text||'';
+ return`<ol class="road">${r.map(([t,ok,k,of,u],i)=>{const on=!ok&&(i===at||k>0&&i<r.length-1),c=of?k+' of '+of+(u?' '+u:''):k+' '+(u||'so far');return`<li class="${ok?'ok':on?'on':''}"><span class="m">${ok?TICK:on?of&&k?ring(t,k/of):'<i class="spin"></i>':''}</span><span>${t}${i===at&&now?`<small>${esc(now)}</small>`:''}</span>${i===at&&clock?`<time id="${clock}"></time>`:!ok&&k?`<time>${c}</time>`:''}${i===at&&k?`<em>${c}</em>`:''}</li>`}).join('')}</ol>`}
+/* nobody has picked this up: the background run failed, or a chat left halfway */
+const isHeld=()=>!W().on&&!!(W().error||W().quiet||S.waiting!=null&&S.waiting>75);
+const swap=()=>(W().others||[]).map(o=>`<button class="quiet" data-agent="${o.id}" data-run="1">Use ${esc(o.name)} instead</button>`).join('');
+const HEAD={signin:'Sign in to carry on',limit:'Out of usage for now',missing:'Nothing here to do the work'};
+const nudge=()=>`<h1>${W().error?HEAD[W().failed]||'That stopped partway':'Pick up where we left off'}</h1><p class="sum sub">${esc(W().error||'Nothing has moved for a while.')} Everything so far is saved.</p><div class="acts"><button class="primary" data-run="1">${W().error?'Try again':'Carry on'}</button>${swap()}</div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-run],[data-agent]');if(!b)return;b.disabled=true;
+ try{await api('/api/worker',{agent:b.dataset.agent,go:!!b.dataset.run})}catch(x){toast('Not sent. This page lost its connection.')}b.disabled=false;poll()});
+/* how good against how much of their plan. Only when their own Claude Code runs in the background: a chat keeps the model it has */
+let q9=null;const quals=()=>{const w=W(),ms=w.models||[],q=ms.some(m=>m.id===q9)?q9:w.model,m=ms.find(x=>x.id===q),both=(w.others||[]).length?['claude','codex']:[],h=(both.length?`<span class="seg" role="group" aria-label="Who makes it">${both.map(k=>`<button type="button" data-agent="${k}" aria-pressed="${k===w.agent}">${k==='claude'?'Claude':'Codex'}</button>`).join('')}</span>`:'')+(m?`<span class="seg" role="group" aria-label="Model">${ms.map(x=>`<button type="button" data-q9="${esc(x.id)}" aria-pressed="${x.id===q}">${esc(x.name)}</button>`).join('')}</span><small>${esc(m.note)}</small>`:'');if(q9&&w.model===q9)q9=null;
+ $('qual0').hidden=!h||!!S.started;put($('qual0'),h)};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-q9]');if(!b)return;e.preventDefault();q9=b.dataset.q9;quals();try{await api('/api/worker',{model:q9})}catch(x){q9=null;quals();toast('Not saved. This page lost its connection.')}});
+function drawWho(){quals();const w=W();put($('who'),(w.others||[]).length?'Nothing is uploaded to us.':w.name?`Read by your own ${esc(w.name)}. Nothing is uploaded to us.`:'Read by your own Claude Code or Codex. Nothing is uploaded to us.');
+ const bar=isHeld()&&!!(w.error||w.quiet||view==='plan'&&(!S.story||S.planNote))&&!['start','work'].includes(view)&&!(view==='looks'&&!full())&&!(view==='slide'&&waits());$('held').hidden=!bar;put($('held'),bar?`<span>${esc(w.error||'Your last request is still waiting.')}</span><button class="primary" data-run="1">${w.error?'Try again':'Carry on'}</button>${swap()}`:'')}
+const fix=(k,f)=>`<li><span class="i">${k}</span><b>${esc(f.title)}</b><p>${esc(f.detail)}</p></li>`;
+function drawRead(){if(!hasDeck())return;const o=S.original||{},rd=S.read||{},ready=rd.done,urls=o.slides||[];
+ document.documentElement.style.setProperty('--ar',o.ratio||1.7778);
+ const h=o.error?`<h1>That file didn’t open</h1><p class="sum">${/soffice|LibreOffice/i.test(o.error)?'Opening a .pptx needs LibreOffice on this computer. Export the deck as a PDF and drop that instead, or ask your chat to install LibreOffice.':'It may be damaged or password-protected. Export it again as a PDF and drop that.'}</p><div class="acts"><button class="primary" data-go="start">Try another file</button></div>`
+  :ready?`<div class="lead"><h1>${esc(rd.verdict)}</h1><div><p class="sum">${esc(rd.summary)}</p><div class="acts"><button class="second" data-go="slide">Go slide by slide</button></div></div></div><ol class="fixes">${(rd.fixes||[]).map((f,i)=>fix(['Fix first','Then','And'][i],f)).join('')}${rd.design?fix('How it looks',rd.design):''}</ol>`
+  :'';
+ $('v-read').classList.toggle('done',!o.error&&!!ready);const box=$('verdict');if(box._h!==h&&!(box.contains(document.activeElement)&&document.activeElement.value))put(box,h);
+  put($('wall'),urls.map((u,i)=>mini(i+1,u)).join('')+(rd.missing||[]).map(gap).join(''));
+ wallCols();
+ if(view==='slide')drawOne()}
+/* as many columns as it takes for the whole deck to fit without scrolling */
+function wallCols(){const w=$('wall'),n=w.children.length;if(!n||view!=='read'||innerWidth<900)return;const W=w.clientWidth,H=Math.max(230,innerHeight-w.getBoundingClientRect().top-$('v-read').scrollTop-28),ar=S.original&&S.original.ratio||1.7778;let c=3;
+ for(;c<8;c++){const cw=(W-18*(c-1))/c;if(Math.ceil(n/c)*(cw/ar+50)<=H)break}w.style.gridTemplateColumns=`repeat(${c},1fr)`}
+addEventListener('resize',wallCols);
+$('more9').addEventListener('submit',e=>{e.preventDefault();const w=e.target.querySelector('input').value.trim();if(!w)return;document.activeElement.blur();S.started.website=w;drawRead();api('/api/website',{website:w}).then(poll)});
+document.addEventListener('click',e=>{if(e.target.dataset.follow){follow='pen';return drawOne()}const g=e.target.dataset.go,c=e.target.dataset.copy;if(c)navigator.clipboard.writeText(c).then(()=>toast('Copied'));
+ if(g==='slide'){at1=at1??first();go('slide')}else if(g)go(g)});
+const openSlide=e=>{const b=e.target.closest('[data-s]');if(!b||!S.original)return;follow=false;at1=b.dataset.s[0]==='m'?b.dataset.s:+b.dataset.s;go('slide')};
+$('wall').onclick=openSlide;$('side').onclick=openSlide;
+
+/* ---- one slide at a time ---- */
+let at1=null,PB={},A1={},follow=true;   // the slide on screen keeps up with the one being read, until they pick one themselves
+const key1=()=>'deck-reply-'+((S.started||{}).run||(S.started||{}).ts||'');
+const ansOf=a=>A1[a.id]??A1['?'+a.q]??a.prefill??'';
+const doneN=()=>((S.read||{}).slides||[]).filter(s=>s.call&&!s.now).length;
+/* this slide has no notes yet because the read is still going */
+const waits=()=>!(S.read||{}).done&&!callOf(at1??1).call;
+const save1=()=>{try{localStorage.setItem(key1(),JSON.stringify({PB,A1}))}catch(e){}};
+const stops=()=>!(S.read||{}).done?((S.original||{}).slides||[1]).map((u,i)=>i+1):[...(S.read.slides||[]).filter(s=>s.take||(s.notes||[]).length).map(s=>s.n).sort((a,b)=>a-b),...(S.read.missing||[]).map((m,i)=>'m'+i)];
+const first=()=>stops()[0]||1;
+const lit=(id,u)=>$(id).style.backgroundImage=u?`url("${u}")`:'';
+function drawOne(){if(!hasDeck())return;const rd=S.read||{},held=isHeld();const urls=(S.original||{}).slides||[],ar=(S.original||{}).ratio||1.7778,sent=S.reply;
+ if(drawOne.k!==key1()){drawOne.k=key1();PB={};A1={};if(sent){(sent.pushback||[]).forEach(p=>PB[p.slide]=p.text);(sent.answers||[]).forEach(a=>A1[a.id]=a.answer)}else try{const o=JSON.parse(localStorage.getItem(key1())||localStorage.getItem('deck-reply-'+((S.started||{}).ts||'')+(rd.verdict||''))||'{}');PB=o.PB||{};A1=o.A1||{}}catch(e){}}
+ if(at1==null)at1=first();
+ /* before any notes exist the page flips along with the read. The first slide with notes stays put, so they can read it while the rest come in */
+ if(follow&&!rd.done){const up=urls.findIndex((u,i)=>callOf(i+1).call)+1;if(up&&follow!=='pen'){at1=up;follow=false}else if(live().slide&&urls[live().slide-1]){at1=live().slide;drawOne.f=1}}else if(rd.done){if(follow&&drawOne.f)at1=first();drawOne.f=0;follow=false}
+ const wait=waits(),m=String(at1)[0]==='m'?rd.missing[+at1.slice(1)]:null,s=m||callOf(at1),notes=m?(m.ask?[{title:m.ask.q,ask:m.ask,own:1}]:[]):s.notes||[];
+ put($('side'),urls.map((u,i)=>mini(i+1,u)).join('')+(rd.done?rd.missing||[]:[]).map(gap).join(''));
+ const now=rd.done||held?0:live().slide&&!callOf(live().slide).call?live().slide:urls.findIndex((u,i)=>!callOf(i+1).call)+1;$('v-slide').classList.toggle('going',!rd.done);
+ [...$('side').children].forEach(b=>{const u=!rd.done&&!callOf(+b.dataset.s).call,w=b.querySelector('.call');b.classList.toggle('un',u);if(!u&&!rd.done&&!(drawOne.up=drawOne.up||{})[key1()+b.dataset.s]){drawOne.up[key1()+b.dataset.s]=1;b.classList.add('in9')}if(u){b.classList.toggle('now',+b.dataset.s===now);w.textContent=+b.dataset.s===now?'Reading':'\u00a0'}const on=b.dataset.s===String(at1);if(on&&!b.classList.contains('on'))b.scrollIntoView({block:'nearest',inline:'nearest'});b.classList.toggle('on',on);if(on&&$('side').contains(document.activeElement))b.focus({preventScroll:true})});
+ if(put($('one'),`${m?`<div class="sheet gap">${esc(m.name)}</div>`:urls[at1-1]?`<div class="sheet"><img src="${urls[at1-1]}" alt="Slide ${at1}">${areas(((S.original||{}).links||[])[at1-1])}${marks(notes,ar,rd.done?'':'r'+at1)}</div>`:'<div class="sheet empty"></div>'}`)){$('read1').scrollTop=0;lit('amb1',m?'':urls[at1-1])}
+ put($('hd1'),wait?held?nudge():`<h1>${doneN()?'This one isn’t marked up yet':'Reading your deck'}</h1><p class="take">${doneN()?'Notes show up here the moment it is. The slides that aren’t faded are ready to read.'+(!follow&&live().slide?' <button class="link" data-follow="1">Follow along</button>':''):'Let’s flip through it once like an investor would, then go back and mark it up. Notes show up here along the way.'}</p>${road('clock2')}`
+  :`<h1>${esc(s.title||s.call||'')}</h1>${s.take?`<p class="take">${esc(s.take)}</p>`:''}`);
+ $('replyBox').hidden=wait;$('more9').hidden=!wait||held;if(wait){const b=$('more9'),w=S.started.website;if(!(b.contains(document.activeElement)&&document.activeElement.value))put(b,`${w?`<b>Your website</b><p>Matching your brand from ${esc(w)}.</p>`:`<b>What’s your website?</b><p>It helps us match your brand.</p><form><input placeholder="yourcompany.com" aria-label="Your website" autocomplete="url" spellcheck="false"><button class="primary">Add</button></form>`}<p class="m">Got a model or product photos? <label class="link" tabindex="0">Add files<input type="file" class="more" multiple hidden></label></p>`);tick()}
+const ty=$('notes1').contains(document.activeElement)&&document.activeElement.dataset.q&&{q:document.activeElement.getAttribute('aria-label'),a:document.activeElement.selectionStart};
+ if(put($('notes1'),wait?'':notes.map((n,i)=>`<li data-n="${i}"><div class="h">${n.at?`<span class="nn">${n.at.no||i+1}</span>`:''}<b>${esc(n.title)}</b></div>${n.text?`<p>${esc(n.text)}</p>`:''}${n.ask?`${n.own?'':`<label for="q-${esc(n.ask.id)}">${esc(n.ask.q)}</label>`}<textarea id="q-${esc(n.ask.id)}" data-q="${esc(n.ask.id)}" rows="1" aria-label="${esc(n.ask.q)}" placeholder="A rough number is fine" ${sent?'disabled':''}></textarea>`:''}</li>`).join('')||`<li class="none">${m?'This one isn’t in your deck yet.':s.now?'':'No notes on this one.'}</li>`))
+  $('notes1').querySelectorAll('textarea').forEach(t=>{const n=notes.find(n=>n.ask&&n.ask.id===t.dataset.q);t.value=ansOf(n.ask);if(n.ask.placeholder||!/how much|price|pay|many|raise|round|\$/i.test(n.ask.q))t.placeholder=n.ask.placeholder||'A few words is fine';grow(t);if(ty&&ty.q===n.ask.q){t.focus({preventScroll:true});t.setSelectionRange(ty.a,ty.a)}});
+ if($('push').dataset.at!==String(at1)){$('push').dataset.at=at1;$('push').value=PB[at1]||'';grow($('push'))}
+ $('push').disabled=!!sent;$('push').placeholder=sent?'Change it in the plan':'Disagree, or are we missing something?';
+ $('notes1').querySelectorAll('textarea').forEach(grow);
+ const l=stops();$('say1').style.visibility=urls.length?'':'hidden';$('prevSlide').disabled=!l.some(x=>rank(x)<rank(at1));const end=!l.some(x=>rank(x)>rank(at1)),go=end&&!$('toPlan').hidden;$('nextSlide').disabled=end;$('nextSlide').hidden=go;$('nextStep').hidden=!go;$('nextStep').firstElementChild.textContent=$('toPlan').firstElementChild.textContent}
+$('nextStep').onclick=()=>$('toPlan').click();
+const rank=x=>String(x)[0]==='m'?1000+ +x.slice(1):+x;
+/* like any slide editor: arrows, page keys and scrolling over the slide all move through the strip */
+addEventListener('mousemove',e=>{if(e.movementX||e.movementY)document.body.classList.remove('keys')});
+function flip(d,to){follow=false;document.body.classList.add('keys');const fe=document.activeElement;if(fe&&fe.closest('#steps'))fe.blur();if(view==='deck')return show(to==null?cur+d:to<0?1e3:0);const k=[...$('side').children].map(b=>b.dataset.s),i=k.indexOf(String(at1)),j=Math.max(0,Math.min(k.length-1,to==null?i+d:to<0?k.length-1:0));
+ if(j===i||!k[j])return;at1=k[j][0]==='m'?k[j]:+k[j];drawOne()}
+let wheelAt=0,wheelSum=0,wheelLock=0;
+const wheel=e=>{if(innerWidth<900||e.ctrlKey)return;e.preventDefault();const t=Date.now(),quiet=t-wheelAt>160;wheelAt=t;if(quiet){wheelSum=0;wheelLock=0}if(wheelLock&&t-wheelLock<650)return;if(wheelLock&&Math.abs(e.deltaY)<40)return;
+ wheelSum+=e.deltaY*(e.deltaMode?30:1);if(Math.abs(wheelSum)>=40){flip(wheelSum>0?1:-1);wheelSum=0;wheelLock=t}};
+$('desk').addEventListener('wheel',wheel,{passive:false});$('stagewrap').addEventListener('wheel',wheel,{passive:false});
+/* drag the edge of the strip to make the slides bigger or smaller */
+const rail=w=>document.documentElement.style.setProperty('--rail',Math.max(150,Math.min(360,w))+'px');
+try{const w=+localStorage.getItem('deck-rail');if(w)rail(w)}catch(e){}
+document.querySelectorAll('.drag').forEach(d=>{d.onpointerdown=e=>{d.setPointerCapture(e.pointerId);d.classList.add('on')};
+ d.onpointermove=e=>{if(d.classList.contains('on'))rail(e.clientX)};
+ d.onpointerup=d.onpointercancel=e=>{if(!d.classList.contains('on'))return;d.classList.remove('on');try{localStorage.setItem('deck-rail',Math.round(Math.max(150,Math.min(360,e.clientX))))}catch(x){}};
+ d.ondblclick=()=>{document.documentElement.style.removeProperty('--rail');try{localStorage.removeItem('deck-rail')}catch(x){}}});
+$('prevSlide').onclick=()=>{follow=false;const p=stops().filter(x=>rank(x)<rank(at1)).pop();if(p!=null){at1=p;drawOne()}};
+addEventListener('keydown',e=>{if(view!=='slide'||/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+ const d={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(d){e.preventDefault();flip(d)}else if(e.key==='Home'||e.key==='End'){e.preventDefault();flip(0,e.key==='End'?-1:0)}});
+/* pointing at a note shows its mark, and the other way round */
+const hot=n=>{const sh=document.querySelector('#one .sheet'),on=n!=null&&!!sh&&!!sh.querySelector(`[data-n="${n}"]`);if(sh)sh.classList.toggle('one1',on);
+ document.querySelectorAll('#v-slide [data-n]').forEach(x=>x.classList.toggle('hot',on&&x.dataset.n===n))};
+const near=e=>{const x=e.target.closest&&e.target.closest('[data-n]');hot(x?x.dataset.n:null)};
+$('one').onmouseover=$('notes1').onmouseover=$('notes1').onfocus=near;$('one').onmouseleave=$('notes1').onmouseleave=()=>hot(null);
+$('one').onclick=e=>{const x=e.target.closest('.num');if(x)$('notes1').children[x.dataset.n].scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('push').oninput=e=>{PB[at1]=e.target.value;grow(e.target);save1()};
+$('push').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('nextSlide').click()}};
+$('notes1').oninput=e=>{A1[e.target.dataset.q]=A1['?'+e.target.getAttribute('aria-label')]=e.target.value;grow(e.target);save1()};
+$('nextSlide').onclick=()=>{follow=false;const n=stops().find(x=>rank(x)>rank(at1));if(n!=null){at1=n;drawOne()}};
+async function sendReply(){const answers={};[...(S.read.slides||[]).flatMap(s=>s.notes||[]),...(S.read.missing||[])].forEach(n=>{if(n.ask)answers[n.ask.id]=ansOf(n.ask)});
+ const name=k=>String(k)[0]==='m'?'missing: '+S.read.missing[+k.slice(1)].name:+k;
+ try{await api('/api/reply',{answers,pushback:Object.entries(PB).filter(([,t])=>t.trim()).map(([k,text])=>({slide:name(k),text}))})}catch(e){return toast('Not sent. This page lost its connection.')}
+ S.reply=S.reply||{answers:[],pushback:[]};home='plan';go('plan');draw();poll()}
+
+/* ---- conversation side ---- */
+const STAGES=[['reading','Reading what you sent'],['asking','A few questions for you'],['story','Planning the deck'],['directions','Designing your styles'],['building','Building the full deck']];
+const COPY={reading:'Learning the company and the brand before asking you anything.',story:'Working out what each slide has to prove to an investor.',directions:'Six slide styles first, then covers and an ending to go with them.',building:'Each slide shows up here as soon as it’s done.'};
+const took=s=>s<60?Math.max(0,Math.floor(s))+'s':Math.floor(s/60)+'m '+String(Math.floor(s%60)).padStart(2,'0')+'s';
+function stage(){const g=(S.status||{}).stage;return g==='asking'&&S.answers?'story':g==='approving'||g==='choosing'?(S.choice?'building':S.approved?'directions':'story'):STAGES.some(x=>x[0]===g)?g:'reading'}
+function drawTalk(){const open=S.questions&&!S.answers&&!S.story;if(open)return drawQ();qi=0;
+ const g=stage(),i=STAGES.findIndex(x=>x[0]===g),held=isHeld(),st=S.status||{};
+ const log=(st.log||[]).slice(-1)[0];
+ put($('talk'),held?nudge().replace(/h1>/g,'h2>')
+  :`<h2>${ownList()?'Checking our own slides':STAGES[i][1]}</h2><p class="sub">${ownList()?'Same red pen as before. Anything we find gets fixed before you get the deck.':esc(COPY[g]||'')}</p>${ownList()}
+  ${S.approved?road('clock'):`<ol class="stages">${STAGES.filter(x=>hasDeck()?i>2&&STAGES.indexOf(x)>2:x[0]!=='asking'||S.questions||i<1).map(x=>{const j=STAGES.indexOf(x);return`<li class="${j<i?'done':j===i?'now':''}"><span class="m">${j<i?CHECK:j===i?'<i class="spin"></i>':''}</span>${x[1]}${j===i?'<time id="clock"></time>':''}</li>`}).join('')}</ol>${(live().steps||[]).length||log&&!/^(Reading what|Opening|Got |Plan approved|Building the full)/.test(log.text)?did(0,4):''}`}`);
+ tick()}
+function tick(){const a=(S.status||{}).stage_at;for(const i of['clock','clock2','clock3','clock4','clock5']){const c=$(i);if(c&&a)c.textContent=took(Date.now()/1000-a)}}
+setInterval(tick,1000);
+
+/* ---- questions, one at a time ---- */
+let qi=0,A={};const keep=()=>{try{localStorage.setItem('deck-answers',JSON.stringify({k:JSON.stringify(S.questions),A}))}catch(e){}};
+function drawQ(){const qs=S.questions,k=JSON.stringify(qs);
+ if(drawQ.k!==k){drawQ.k=k;qi=0;A={};try{const o=JSON.parse(localStorage.getItem('deck-answers')||'{}');if(o.k===k)A=o.A}catch(e){}qs.forEach(q=>{if(A[q.id]==null&&q.prefill)A[q.id]=q.prefill})}
+ const q=qs[qi],v=A[q.id],many=q.type==='multi',ch=(q.type==='choice'||many)&&q.options;
+ const sel=many?(v||[]):[v],own=ch&&(many?sel.find(x=>!q.options.some(o=>o.label===x)):v&&!q.options.some(o=>o.label===v)&&v)||'';
+ const fresh=put($('talk'),`<div class="q" data-q="${qi}"><p class="count">Question ${qi+1} of ${qs.length}</p><h2>${esc(q.q)}</h2>${q.why?`<p class="why">${esc(q.why)}</p>`:''}
+  ${ch?`<div class="opts">${q.options.map(o=>`<button data-o="${esc(o.label)}"><b>${esc(o.label)}</b>${o.detail?`<small>${esc(o.detail)}</small>`:''}</button>`).join('')}<input class="field" id="own" placeholder="Something else" aria-label="Something else"></div>`
+  :`<textarea class="field" id="ans" aria-label="${esc(q.q)}" placeholder="${esc(q.placeholder||'Rough notes are fine')}"></textarea>${q.source?`<p class="from">Filled in from ${esc(q.source)}. Change anything that’s off.</p>`:''}`}
+  <div class="nav"><button class="primary" id="next">${qi===qs.length-1?'Finish':'Next'}</button>${qi?'<button class="quiet" id="back">Back</button>':''}<button class="quiet skip" id="skip">Skip</button></div></div>`);
+ if(fresh){const t=$('ans')||$('own');t.value=ch?own:(v||'');if($('ans')){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+ document.querySelectorAll('.opts button').forEach(b=>{const on=sel.includes(b.dataset.o);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)})}
+async function step(d){const n=S.questions.length;if(d>0&&qi===n-1){const b=$('next');b.disabled=true;
+  const out={};S.questions.forEach(q=>{const v=A[q.id];out[q.id]=Array.isArray(v)?v.join(', '):v||''});
+  try{await api('/api/answers',{answers:out});localStorage.removeItem('deck-answers')}catch(e){b.disabled=false;return toast('Not sent. This page lost its connection.')}return poll()}
+ qi=Math.max(0,qi+d);$('talk')._h='';drawQ()}
+$('talk').addEventListener('input',e=>{const q=S.questions[qi];if(e.target.id==='ans')A[q.id]=e.target.value;
+ if(e.target.id==='own'){const known=(A[q.id]&&q.type==='multi'?A[q.id]:[]).filter(x=>q.options.some(o=>o.label===x)),t=e.target.value.trim();A[q.id]=q.type==='multi'?[...known,...(t?[t]:[])]:t;drawQ()}keep()});
+$('talk').addEventListener('click',e=>{const o=e.target.closest('[data-o]'),q=(S.questions||[])[qi];
+ if(o){const l=o.dataset.o;if(q.type==='multi'){const a=A[q.id]||[];A[q.id]=a.includes(l)?a.filter(x=>x!==l):[...a,l]}else{A[q.id]=l;$('own').value=''}keep();return drawQ()}
+ if(e.target.id==='next')step(1);if(e.target.id==='back')step(-1);if(e.target.id==='skip'){delete A[q.id];keep();step(1)}});
+$('talk').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey||e.target.id==='own')){e.preventDefault();step(1)}});
+
+/* a row of places: each thing that arrives goes into its own one, and nothing around it is touched */
+function fill(box,a){const was=box._a||[];box._h=null;while(box.children.length>a.length)box.lastElementChild.remove();
+ a.forEach((h,i)=>{const at=box.children[i];if(at&&was[i]===h)return;const t=document.createElement('template');t.innerHTML=h;const n=t.content.firstElementChild;
+  if(at)at.replaceWith(n);else box.append(n);if(was[i]&&/class="(bar|yet|old|ph|pcard going)/.test(was[i])&&!/class="(bar|yet|old|ph|pcard going)/.test(h))n.classList.add('land')});box._a=a}
+const some=a=>(a||[]).filter(Boolean);
+/* ---- the deck side: a first cover at once, then real slides ---- */
+/* the pen on its own slides: red while it is being fixed, ticked off when the slide changes */
+const ownOn=n=>((S.review||{}).slides||[]).find(s=>s.n===n)||{notes:[],done:[]};
+const heroAt=d=>{const i=drawHero.i??(S.review?S.review.last-1:d.length-1);return d[i]?i:d.length-1};
+function ownList(){const d=S.draft||[];if(!S.review||!d.length||S.deck)return'';const n=heroAt(d)+1,s=ownOn(n),all=[...s.done.map(t=>({title:t,fixed:1})),...s.notes];if(!all.length)return'';
+ return`<h3>Slide ${n}</h3><ul class="own">${all.map(x=>`<li class="${x.fixed?'ok':''}"><span class="${x.fixed?'':'nn'}">${x.fixed?TICK:(x.at||{}).no||'!'}</span><span>${esc(x.title)}</span></li>`).join('')}</ul>`}
+function drawHero(){$('v-work').classList.toggle('frame',!!S.choice);const x=S.site,sk=x&&x.sketch,d=S.draft||[],ck=i=>(S.checking||[]).includes(i+1);
+ const titles=((S.approved||S.story||{}).slides||[]).map(s=>s.title);
+ let h,c='';
+ if(d.length){const i=heroAt(d),o=ownOn(i+1).notes.filter(x=>!x.fixed);h=o.length?`<div class="sheet shot"><img src="${d[i]}" alt="Slide ${i+1}">${marks(o,(S.original||{}).ratio||1.7778,'o'+(i+1))}</div>`:`<img class="shot" src="${d[i]}" alt="Slide ${i+1}">`;c=o.length?`Slide ${i+1}. We’re fixing what’s in red.`:ck(i)?`Slide ${i+1}, just drawn. We’re still checking it.`:titles[i]||''}
+ else if(sk&&!hasDeck()){const img=n=>{const i=(x.images||[]).find(i=>i.file===n);return i&&i.url},ph=img(sk.photo),lg=img(sk.logo),co=S.company||x.name,solid=!ph&&sk.color;
+  const bg=solid?'#'+sk.color:sk.logo_light?(sk.color?'#'+sk.color:'#17181a'):'#fff',dark=bg!=='#fff',okLogo=lg&&!(solid&&!sk.logo_light);
+  h=`<div class="sk reveal${ph?' pic':''}${dark?' dark':''}" style="background:${bg};${sk.font?`font-family:'${esc(sk.font)}','Instrument Sans',sans-serif`:''}"><div class="l">${okLogo?`<img class="logo" src="${lg}" alt="${esc(co)}">`:`<span class="word">${esc(co)}</span>`}<div class="hl${sk.headline.length>64?' long':''}">${esc(sk.headline)}</div><span class="ft">Investor presentation</span></div>${ph?`<div class="r" style="background-image:url('${ph}')"></div>`:''}</div>`;
+  c=`A first sketch from ${x.host}. Your real slides replace it as they’re made.`}
+ else h=isHeld()?'<div class="empty">Nothing is being drawn right now</div>':'';
+ put($('hero'),h);$('cap').textContent=c;{const im=$('hero').querySelector('img.shot,.shot img');lit('amb4',im?im.getAttribute('src'):'')}
+ const n=Math.max(d.length,S.choice||S.approved?titles.length:0);$('rail').hidden=!n;
+ if(n){const nx=S.choice&&!isHeld()?Array.from({length:n},(_,i)=>i).find(i=>!d[i]):-1;fill($('rail'),Array.from({length:n},(_,i)=>d[i]?`<button data-i="${i}"><img class="th" src="${d[i]}" alt=""><span class="no">${i+1}</span>${ck(i)?'<em class="ck">Checking</em>':''}</button>`:`<div class="ph${i===nx?' next':''}"><div class="th"><span>${esc(titles[i])}</span></div><span class="no">${i+1}</span></div>`))}
+ const at=d.length?heroAt(d):-1;if(drawHero.at!==at){drawHero.at=at;const l=$('rail').children[at];l&&l.scrollIntoView({block:'nearest',inline:'nearest'})}[...$('rail').children].forEach((b,i)=>b.classList.toggle('due1',ownOn(i+1).notes.some(x=>!x.fixed)));[...$('rail').children].forEach((b,i)=>b.classList.toggle('on',i===at&&!(S.choice&&drawHero.i==null&&!ownOn(i+1).notes.some(x=>!x.fixed))))}
+$('rail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;drawHero.i=drawHero.i===i&&S.choice?undefined:i;drawHero();drawTalk()};
+/* the founder's own font, for the first sketch */
+function brand(){const sk=S.site&&S.site.sketch;if(!sk)return;
+ if(sk.font&&brand.f!==sk.font){brand.f=sk.font;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css?family='+encodeURIComponent(sk.font)+':400,500,600,700&display=swap';document.head.appendChild(l)}}
+
+/* ---- plan ---- */
+let O=null,ok='';
+function drawStory(){if(lift&&lift.on)return;const src=S.approved&&S.approved.slides&&S.approved.slides.length?S.approved:S.story;if(!src)return drawDraft();$('v-plan').classList.remove('draft','redo');$('planFix').hidden=true;if(S.planNote&&!S.approved)return drawRework();$('outline').classList.remove('busy');$('say0').hidden=true;$('line').hidden=false;$('planWait').hidden=true;$('v-plan').querySelector('.acts0').hidden=false;const k=JSON.stringify([S.story,S.approved]);if(ok!==k){ok=k;O=src.slides.map(s=>({...s}));NEW=was?new Set(O.filter(s=>!was.has(s.title)).map(s=>s.title)):null;was=null;paint()}
+ $('planHd').textContent=S.original?'Let’s do this':'Let’s send this deck';$('line').textContent=[S.story.line,S.story.longer].filter(Boolean).join(' ');$('storyOk').firstElementChild.textContent=S.approved?'Send These Changes':'Next: Pick a Style';
+ const w=S.planNote;$('storyOk').disabled=!!w;$('planSend').disabled=!!w;$('storyNote').disabled=!!w;$('storyNote').placeholder=w?`Reworking the plan: “${w.note}”`:'Drag a slide to move it, click to reword it, or say what to change';$('planSend').parentNode.hidden=!!S.approved;}
+/* every part an investor looks for. studio.py has the same list */
+const NEED=['Problem','Solution','Why now','Market','Traction','Business model','Go to market','Competition','Team','Ask'],PART=['Cover',...NEED.slice(0,2),'Product','How it works',...NEED.slice(2),'Vision','Contact','Appendix'];
+const parts=s=>[].concat(s.part||[]),LABELS=new Set([...PART,'Our team','The team','The ask','Overview','Introduction','Roadmap','Customers','Thank you'].map(x=>x.toLowerCase()));
+const isLabel=s=>!!(s.title||'').trim()&&!parts(s).some(p=>/Cover|Contact/.test(p))&&(LABELS.has(s.title.trim().toLowerCase())||s.title.trim().split(/\s+/).length<3);
+function drawSpine(){const tagged=O&&O.some(s=>parts(s).length);$('spine').hidden=!O;$('need').hidden=!tagged;if(!O)return;
+ put($('titles'),O.map((s,i)=>`<li data-i="${i}" class="${isLabel(s)?'weak':''}"${isLabel(s)?' title="This is a label. Say the point instead."':''}><i>${esc(parts(s)[0]||i+1)}</i><b>${esc(s.title||'No title yet')}</b></li>`).join(''));
+ const have=new Set(O.flatMap(parts));if(have.has('Product')||have.has('How it works'))have.add('Solution');const gone=NEED.filter(p=>!have.has(p)),why=(S.story||{}).skipped||{};
+ put($('need'),!gone.length?`<p class="all10">${TICK}Everything investors look for is here</p>`:`<h2>What investors look for</h2><ul>${NEED.map(p=>have.has(p)?`<li>${TICK}${p}</li>`:`<li><button data-add="${p}" title="Add this slide">${p}, missing</button></li>`).join('')}</ul>${gone.filter(p=>why[p]).map(p=>`<p>${p}: ${esc(why[p])}</p>`).join('')}`)}
+$('titles').onclick=e=>{const l=e.target.closest('li'),c=l&&$('outline').children[l.dataset.i];if(!c)return;c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('lit');setTimeout(()=>c.classList.remove('lit'),1400)};
+$('need').onclick=e=>{const p=e.target.dataset.add;if(!p||!O)return;const j=O.findIndex(s=>parts(s).some(x=>PART.indexOf(x)>PART.indexOf(p))),i=j<0?O.length:j;O.splice(i,0,{title:'',point:'',visual:'',from:[],part:p});paint(i);$('outline').children[i].scrollIntoView({block:'center'})};
+/* a plan card nobody can edit yet, while it is being written */
+const kept=s=>{const k=(s.keeps||[]).map(i=>(S.keeps||{})[i]).filter(Boolean).map(x=>x.what);return k.length?`<span class="kp">${TICK}<span>Keeping ${esc(k.map(w=>w[0].toLowerCase()+w.slice(1)).join(', '))}</span></span>`:''};
+const vis0=s=>`<span class="v v0">${esc(s.visual)}</span>`,tail=(s,i,m='')=>S.original?`<div class="meta"><span class="src">${esc(src(s))}${m}</span><span class="n">${i+1}</span></div>`:m?`<div class="op9">${m}</div>`:'',num=i=>S.original?'':`<span class="n">${i+1}</span>`;
+const still=(s,i,c='')=>`<li class="${c}${S.original&&!(s.from||[]).length?' fresh':''}"><div class="card">${pic(s,vis0(s))}<div class="hp">${`<span class="pt">${esc(parts(s).join(' and '))}</span>`}${num(i)}</div><span class="t t0">${esc(s.title)}</span>${raw9(s)?'':vis0(s)}${S.original||!s.point?'':`<p class="pw9">${esc(s.point)}</p>`}${kept(s)}${S.original?'</div>'+tail(s,i):tail(s,i)+'</div>'}</li>`;
+/* they asked for a change: say so at once, then swap each card as its new version is written */
+let was=null,NEW=null;
+function drawRework(){const held=isHeld(),got=held?[]:live().plan||[],now=O||S.story.slides;if(!was)was=new Set(S.story.slides.map(s=>s.title));ok='';$('v-plan').classList.add('redo');$('spine').hidden=$('need').hidden=true;
+ $('planHd').textContent=held?(W().error?HEAD[W().failed]||'That stopped partway':'Pick up where we left off'):'Reworking the plan';$('line').hidden=true;$('say0').hidden=false;$('say0').textContent=`You said: “${S.planNote.note}”`;
+ $('planWait').hidden=held;put($('planWait'),road('clock3'));tick();$('v-plan').querySelector('.acts0').hidden=true;$('planSend').disabled=$('storyNote').disabled=true;$('storyNote').placeholder='We’re on it. You can ask for more when this is done';
+ $('outline').classList.add('busy');fill($('outline'),[...got.map((s,i)=>still(s,i)),...now.slice(got.length).map((s,i)=>still(s,i+got.length,'old'))])}
+/* until the plan lands: their own slides, less what was cut, plus what's missing, with the words still to come */
+function drawDraft(){ok='';O=null;if(!S.reply||!hasDeck())return;const held=isHeld(),rd=S.read||{},a=(S.reply.answers||[]).filter(x=>x.answer&&!x.unchanged).length,p=(S.reply.pushback||[]).length,n=[a&&a+(a>1?' answers':' answer'),p&&p+(p>1?' replies':' reply')].filter(Boolean).join(' and ');
+ $('v-plan').classList.add('draft');$('spine').hidden=$('need').hidden=true;$('planHd').textContent=held?(W().error?HEAD[W().failed]||'That stopped partway':'Pick up where we left off'):'Putting your plan together';$('planSend').parentNode.hidden=true;$('v-plan').querySelector('.acts0').hidden=true;
+ $('line').textContent=held?(W().error||'Nothing has moved for a while.')+' Everything so far is saved.':`We’re working out what stays, what goes and what to add${n?', using your '+n:''}. It usually takes a few minutes. Your slides show up here all together when it’s ready.`;
+ $('planWait').hidden=held;put($('planWait'),held?'':road('clock3'));tick();const got=held?[]:live().plan||[],exp=(rd.slides||[]).filter(s=>s.call!=='Cut').length+(rd.missing||[]).length,fx=held?[]:rd.fixes||[];$('planFix').hidden=!fx.length;put($('planFix'),`<b>What we’re fixing</b><ol>${fx.map((f,i)=>`<li><i>${i+1}</i>${esc(f.title)}</li>`).join('')}</ol>`);
+ if(got.length){$('outline').classList.add('busy');fill($('outline'),[...got.map((s,i)=>still(s,i)),...Array.from({length:Math.max(1,exp-got.length)},()=>'<li class="yet"><div class="card"><span class="pic"></span><i class="bar"></i><i class="bar s"></i></div></li>')]);return planFit()}
+ $('outline')._a=null;put($('outline'),(rd.slides||[]).filter(s=>s.call!=='Cut').map(s=>`<li><div class="card"><span class="pic"><img src="${old(s.n)}" alt="Your slide ${s.n}"></span><i class="bar"></i><i class="bar s"></i></div></li>`).join('')+(rd.missing||[]).map(m=>`<li class="fresh"><div class="card"><span class="pic">${esc(m.name)}</span><i class="bar"></i><i class="bar s"></i></div></li>`).join(''));planFit()}
+/* the biggest cards that still fit the page without scrolling, so it never sits half empty */
+function planFit(){const o=$('outline'),n=o.children.length,W=o.clientWidth-32,H=o.clientHeight-36;if(!n||!W||innerWidth<901)return;const foot=$('v-plan').classList.contains('draft')?70:S.original?145:200,top=Math.max(2,Math.floor((W+16)/216));let c=Math.min(2,top);while(c<top&&Math.ceil(n/c)*((W-16*(c-1))/c*.5625+foot+24)>H)c++;o.style.setProperty('--c',c)}
+const icon=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const src=s=>{const f=s.from||[];return!S.original?'':f.length?`From your slide${f.length>1?'s':''} ${f.length>1?f.slice(0,-1).join(', ')+' and '+f.slice(-1):f[0]}`:'New'+(s.new?', '+s.new:'')};
+const old=n=>((S.original||{}).slides||[])[n-1];
+/* what kind of slide it is, drawn, for one that has no picture of its own yet */
+const SK={Cover:'<path d="M30 46h62M30 58h38"/><path class="f" d="M106 14h26v52h-26z"/>',Problem:'<path d="M18 40h40M102 40h40"/><path class="a" d="M70 30l20 20M90 30L70 50"/>',Solution:'<path d="M18 40h44M98 40h44"/><path class="f" d="M62 22h36v36H62z"/><path class="a" d="M71 41l7 7 13-15"/>',Product:'<path class="f" d="M34 12h92v50H34z"/><path d="M34 22h92M62 70h36"/><path class="a" d="M46 34h30M46 44h20"/>','How it works':'<circle class="f" cx="32" cy="40" r="13"/><circle class="f" cx="80" cy="40" r="13"/><circle class="f" cx="128" cy="40" r="13"/><path d="M48 40h16M96 40h16"/><path class="a" d="M122 40l4 5 8-9"/>','Why now':'<path d="M22 64h116"/><path class="a" d="M24 58c44-2 66-8 82-24 8-8 16-16 28-20"/>',Market:'<circle class="f" cx="80" cy="40" r="32"/><circle class="f" cx="80" cy="49" r="22"/><circle class="b" cx="80" cy="58" r="11"/>',Traction:'<path class="f" d="M26 50h18v16H26zM54 42h18v24H54zM82 28h18v38H82z"/><path class="b" d="M110 12h18v54h-18z"/>','Business model':'<path class="f" d="M28 14h104v18H28zM28 46h104v18H28z"/><path class="b" d="M28 14h48v18H28zM28 46h68v18H28z"/>','Go to market':'<path d="M74 40L38 18M74 40L38 62M86 40l36-22M86 40l36 22"/><circle class="f" cx="32" cy="16" r="8"/><circle class="f" cx="32" cy="64" r="8"/><circle class="f" cx="128" cy="16" r="8"/><circle class="f" cx="128" cy="64" r="8"/><circle class="b" cx="80" cy="40" r="11"/>',Competition:'<path d="M80 8v64M26 40h108"/><circle class="f" cx="50" cy="56" r="6"/><circle class="f" cx="62" cy="26" r="6"/><circle class="f" cx="102" cy="56" r="6"/><circle class="b" cx="114" cy="22" r="8"/>',Team:'<circle class="f" cx="54" cy="26" r="13"/><circle class="f" cx="106" cy="26" r="13"/><path class="f" d="M30 68c2-30 46-30 48 0zM82 68c2-30 46-30 48 0z"/>',Ask:'<path class="f" d="M22 34h116v14H22z"/><path class="b" d="M22 34h44v14H22z"/><path d="M66 24v34M104 24v34"/>',Vision:'<path d="M16 64h128M46 64l34-40 34 40"/><circle class="b" cx="80" cy="18" r="9"/>',Contact:'<path class="f" d="M40 18h80v46H40z"/><path class="a" d="M40 20l40 26 40-26"/>'};
+const sk=s=>`<svg viewBox="0 0 160 80" aria-hidden="true">${SK[parts(s)[0]]||'<path d="M34 26h92M34 42h70M34 58h46"/>'}</svg>`,raw9=s=>!(s.from||[]).filter(old).length;
+const tint=()=>{const c=((S.site||{}).colors||[]).map(x=>'#'+String(x).replace('#','')).find(x=>{const v=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),l=lum(x);return Math.max(...v)-Math.min(...v)>60&&l>.06&&l<.6});$('v-plan').style.setProperty('--sk',c||'#f5c518')};
+const pic=(s,v)=>{const f=(s.from||[]).filter(old).slice(0,2);return f.length?`<span class="pic${f[1]?' two':''}" data-s="${f[0]}" title="Open your slide ${f[0]}">${f.map(n=>`<img src="${old(n)}" alt="Your slide ${n}" draggable="false">`).join('')}</span>`:`<span class="pic sk">${sk(s)}${v}</span>`};
+/* whatever of theirs isn't in the plan, so nothing disappears quietly */
+const leftOut=()=>{const used=new Set(O.flatMap(s=>s.from||[])),l=((S.original||{}).slides||[]).map((u,i)=>[i+1,u]).filter(([n])=>!used.has(n));return l.length?`<li class="out"><b>Left out</b>${l.map(([n,u])=>mini(n,u)).join('')}</li>`:''};
+const vis9=(s,i)=>`<textarea class="v" rows="1" data-k="visual" aria-label="Slide ${i+1} picture" placeholder="What should it show?">${esc(s.visual)}</textarea>`;
+function paint(f){const top=$('outline').scrollTop;tint();$('outline')._h=$('outline')._a=null;$('outline').innerHTML=O.map((s,i)=>`<li data-i="${i}" class="${S.original&&!(s.from||[]).length?'fresh':''}"><div class="card">${pic(s,vis9(s,i))}<div class="hp"><select class="pt${parts(s).length?'':' no'}" data-k="part" aria-label="What slide ${i+1} is">${parts(s).length>1?`<option selected>${esc(parts(s).join(' and '))}</option>`:parts(s).length?'':'<option value="" selected>What is this slide?</option>'}${PART.map(p=>`<option${parts(s).length===1&&parts(s)[0]===p?' selected':''}>${p}</option>`).join('')}</select>${num(i)}</div><textarea class="t" rows="1" data-k="title" aria-label="Slide ${i+1} title" placeholder="What should this slide say?">${esc(s.title)}</textarea>${raw9(s)?'':vis9(s,i)}${S.original||!s.point?'':`<textarea class="pw9" rows="1" data-k="point" aria-label="Slide ${i+1} main point">${esc(s.point)}</textarea>`}${kept(s)}${S.original?'</div>'+tail(s,i,(NEW&&NEW.has(s.title)?'<em>Changed</em>':'')+(s.open?`<em>Open: ${esc(s.open)}</em>`:'')):tail(s,i,(NEW&&NEW.has(s.title)?'<em>Changed</em>':'')+(s.open?`<em>Open: ${esc(s.open)}</em>`:''))+'</div>'}<div class="mv"><button data-a="up" aria-label="Move earlier"${i?'':' disabled'}>${icon('M19 12H5M11 6l-6 6 6 6')}</button><button data-a="down" aria-label="Move later"${i<O.length-1?'':' disabled'}>${icon('M5 12h14M13 6l6 6-6 6')}</button><button data-a="cut" aria-label="Remove slide">${icon('M6 6l12 12M18 6L6 18')}</button></div></li>`).join('')+leftOut();planFit();drawSpine();
+ document.querySelectorAll('#outline textarea').forEach(grow);if(f!=null){const t=$('outline').querySelectorAll('.t')[f];t&&t.focus()}else $('outline').scrollTop=top}
+addEventListener('resize',()=>{if(view==='plan')planFit()});addEventListener('resize',()=>view==='plan'&&document.querySelectorAll('#outline textarea').forEach(grow));
+$('addSlide').onclick=()=>{if(!O)return;O.push({title:'',point:'',visual:'',from:[]});paint(O.length-1)};
+const move=(a,b)=>{O.splice(b,0,O.splice(a,1)[0]);paint()};
+$('outline').oninput=e=>{if(!O)return;const s=O[+e.target.closest('li').dataset.i],k=e.target.dataset.k;if(k==='part'){s.part=e.target.value.includes(' and ')?e.target.value.split(' and '):e.target.value;e.target.classList.toggle('no',!e.target.value)}else{s[k]=e.target.value;grow(e.target)}drawSpine()};
+$('outline').onclick=e=>{if(e.target.closest('[data-s]'))return openSlide(e);const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('li').dataset.i,a=b.dataset.a;
+ if(a==='cut'){O.splice(i,1);paint()}else move(i,a==='up'?i-1:i+1)};
+/* pick a card up anywhere on it. It follows the hand, the others make room, and it lands where the gap is */
+let lift=null;
+(()=>{const o=$('outline'),cards=()=>[...o.children].filter(x=>x.dataset.i!=null),at=e=>{const r=o.getBoundingClientRect();return[e.clientX-r.left+o.scrollLeft,e.clientY-r.top+o.scrollTop]};
+ const follow=()=>{const l=lift,[x,y]=at(l.e);l.li.style.transform=`translate(${x-l.dx-l.li.offsetLeft}px,${y-l.dy-l.li.offsetTop}px) rotate(1.2deg)`};
+ const slide=f=>{const c=cards().filter(x=>x!==lift.li),a=c.map(x=>{const r=x.getBoundingClientRect();return[r.left,r.top]}),t=o.scrollTop;f();o.scrollTop=t;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  c.forEach((x,i)=>{x.getAnimations().forEach(q=>q.cancel());const r=x.getBoundingClientRect(),dx=a[i][0]-r.left,dy=a[i][1]-r.top;if(dx||dy)x.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.3,1)'})})};
+ const seek=()=>{const l=lift,[x,y]=at(l.e);if(l.sw&&Math.hypot(x-l.sw[0],y-l.sw[1])<10)return;const c=cards(),b=c.filter(q=>q!==l.li).find(q=>x>=q.offsetLeft-8&&x<=q.offsetLeft+q.offsetWidth+8&&y>=q.offsetTop&&y<=q.offsetTop+q.offsetHeight),z=c[c.length-1];
+  const go=b||(z!==l.li&&y>z.offsetTop&&(x>z.offsetLeft+z.offsetWidth||y>z.offsetTop+z.offsetHeight)?z:null);if(!go)return;l.sw=[x,y];const after=c.indexOf(go)>c.indexOf(l.li);slide(()=>go[after?'after':'before'](l.li))};
+ const edge=()=>{const l=lift;if(!l||!l.on)return;const r=o.getBoundingClientRect(),y=l.e.clientY,v=y<r.top+70?-(r.top+70-y)/5:y>r.bottom-70?(y-r.bottom+70)/5:0;if(v){const t=o.scrollTop;o.scrollTop+=Math.max(-16,Math.min(16,v));if(o.scrollTop!==t){follow();seek();follow()}}l.raf=requestAnimationFrame(edge)};
+ const end=ok=>{const l=lift;lift=null;if(!l)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',no);removeEventListener('keydown',esc9,true);if(!l.on)return;cancelAnimationFrame(l.raf);document.body.classList.remove('lifting');
+  if(ok)O=cards().map(x=>O[+x.dataset.i]);const a=l.li.getBoundingClientRect();paint();const n=cards()[ok?O.indexOf(l.s):l.from];if(n){const r=n.getBoundingClientRect();n.style.zIndex=5;const an=n.animate([{transform:`translate(${a.left-r.left}px,${a.top-r.top}px)`},{transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.8,.3,1)'});an.onfinish=()=>n.style.zIndex=''}
+  addEventListener('click',e=>{e.stopPropagation();e.preventDefault()},{capture:true,once:true,signal:AbortSignal.timeout(60)})};
+ const mv=e=>{const l=lift;if(!l)return;l.e=e;if(!l.on){if(Math.hypot(e.clientX-l.x,e.clientY-l.y)<6)return;l.on=true;if(document.activeElement&&o.contains(document.activeElement))document.activeElement.blur();getSelection().removeAllRanges();document.body.classList.add('lifting');l.li.classList.add('up9');edge()}e.preventDefault();follow();seek();follow()};
+ const up=()=>end(true),no=()=>end(false),esc9=e=>{if(e.key==='Escape'&&lift&&lift.on){e.preventDefault();e.stopPropagation();end(false)}};
+ o.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(e.button||e.pointerType==='touch'||!O||!li||li.dataset.i==null||o.classList.contains('busy')||e.target.closest('button,select')||e.target===document.activeElement)return;
+  const[x,y]=at(e);lift={li,s:O[+li.dataset.i],from:+li.dataset.i,e,x:e.clientX,y:e.clientY,dx:x-li.offsetLeft,dy:y-li.offsetTop};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',no);addEventListener('keydown',esc9,true)});
+ o.addEventListener('dragstart',e=>e.preventDefault())})();
+const slidesNow=()=>O.filter(s=>(s.title||s.point||'').trim());
+/* an approved plan only offers to go again once they've changed something on it */
+const planKey=a=>JSON.stringify(a.map(x=>[x.title,x.point||'',x.part||'']));
+const planEdited=()=>{try{return planKey(slidesNow())!==planKey(S.approved.slides)}catch(e){return true}};
+$('storyOk').onclick=async()=>{const slides=slidesNow();if(!slides.length)return toast('Keep at least one slide');
+ const again=!!S.approved;$('storyOk').disabled=true;try{await api('/api/story',{slides,note:$('storyNote').value.trim()});$('storyNote').value='';if(again)toast('Changes sent');await poll();if(again)go(home)}catch(e){toast('Not sent. This page lost its connection.')}$('storyOk').disabled=false};
+$('planSend').onclick=async()=>{const note=$('storyNote').value.trim();if(!note)return $('storyNote').focus();const slides=slidesNow(),st=S.status,t=Date.now()/1000;busy=true;S.planNote={note};S.waiting=0;S.status={...st,text:'Got your note',stage:'story',stage_at:t,log:[{text:'Got your note',at:t}]};$('storyNote').value='';draw();
+ try{await api('/api/plan-note',{slides,note});busy=false;poll()}catch(e){busy=false;S.planNote=null;S.status=st;was=null;draw();$('storyNote').value=note;toast('Not sent. This page lost its connection.')}};
+$('storyNote').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('planSend').click()}};
+
+/* ---- the style: slide templates, a cover, an ending ----
+   The templates are drawn right here from each style's parts, Covers and endings are real slides the agent drew. */
+const L='ABCDEFGHIJ';
+const PARTS=[['layout','Layout'],['colors','Colors'],['type','Type'],['backgrounds','Backgrounds'],['pictures','Pictures'],['charts','Charts']];
+const SAMPLES=['Words and a picture','Chart','Market','Team','Big number'],TABS=['slides','cover','ending'];
+let tab='slides',sty=0,eg=0,cov=0,end=0,line=null,picked=null,pop=null,got1={};
+const rgb=h=>[1,3,5].map(i=>parseInt((h||'#000000').slice(i,i+2),16)),lum=h=>{const [r,g,b]=rgb(h).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},blend=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const SW=c=>lum(c.hex)>.3?'#16181b':'#fff',LO=()=>S.options||S.sofar||{},styles=()=>LO().styles||[],role=(x,r,d)=>((x.colors||[]).find(c=>c.role===r)||{}).hex||d;
+const allOf=i=>Object.fromEntries(PARTS.map(p=>[p[0],i]));
+/* one template slide: m says which style each part comes from, k is which of the five slides */
+function tpl(m,k){const o=styles(),x=p=>o[m[p]]||o[0],c=x('colors'),G=role(c,'ground','#ffffff'),I=role(c,'ink',lum(G)>.3?'#16181b':'#ffffff'),A=role(c,'accent',I),P=role(c,'panel',blend(G,I,.08));
+ const PI=ratio(I,P)>4.4?I:lum(P)>.3?'#16181b':'#ffffff',lay=x('layout').layout||'editorial',f=x('type').fonts||[],ff=f=>`'${esc((f||{}).name||'Instrument Sans')}','Instrument Sans',sans-serif`,bg=x('backgrounds').backgrounds||{},im=bg.images||[],b=im.length?im[k%im.length]:'',pic=(x('pictures').pictures||{}).image||'',ch=x('charts').charts||{};
+ const pn=lay==='sheet',on=pn?P:G,ink=pn?PI:I,ac=ratio(A,on)>=3?A:ink,dim=blend(ink,on,.32),low=blend(ink,on,.66),lg=LO()[lum(G)>.3?'logo':'logo_light']||LO().logo||LO().logo_light;
+ /* the logo is sized by its own shape, so a wide one and a square one look equally big, and the headline stops before it */
+ const lr=LO().logo_ratio||3,lh=Math.min(6.2,Math.sqrt(88/lr),21/lr),lw=lg?lh*lr:0,clear=(bg.clear||[])[k%(im.length||1)];
+ const photo=(s,cls='')=>`<div class="ph1 ${cls}" style="${s}${pic?`;background-image:url('${pic}')`:''}"></div>`,lorem='A short line that explains it',pts=`<ul class="pts">${['First point','Second point','Third point'].map(t=>`<li><b>${t}</b><span>${lorem}</span></li>`).join('')}</ul>`;
+ let body='',title='Your headline goes across here',kick=['Problem','Traction','Market','Team','Product'][k],cls='';
+ if(k===0){
+  if(lay==='poster'){title='';body=`<p class="huge">One big line<br>goes here</p>${photo('right:0;top:0;bottom:0;width:30%')}`}
+  else if(lay==='desk')body=`<p class="std">${lorem}</p>${photo('left:0;right:0;top:34%;bottom:0')}`;
+  else if(lay==='cinematic'){cls='cin';body=`${photo('inset:0')}<div class="fade"></div><p class="std">${lorem}</p>`}
+  else if(lay==='product')body=`<div class="col" style="width:27%">${pts}</div>${photo('right:5%;top:27%;width:58%;bottom:11%','rd')}`;
+  else if(lay==='sheet')body=`<div class="col" style="left:9%;top:33%;width:36%">${pts}</div>${photo('right:8.5%;top:31%;width:39%;bottom:15%')}`;
+  else body=`<div class="col" style="width:38%">${pts}</div>${photo('right:0;top:27%;width:50%;bottom:0')}`}
+ if(k===1){const n=ch.number,x0=n?330:110,W=890-x0,y=v=>440-v*300,X=i=>x0+W*i/6,us=[.16,.24,.3,.45,.6,.8,.95],th=[.12,.14,.17,.19,.22,.23,.25],form=ch.form||'line',path=a=>a.map((v,i)=>`${i?'L':'M'}${X(i)},${y(v)}`).join('');
+  body=`${n?`<div class="n7" style="color:${ac}"><b>0x</b><span style="color:${ink}">what the number means</span></div>`:''}<svg class="ct" viewBox="0 0 1000 562" fill="none">${[0,.33,.66,1].map(v=>`<path d="M${x0},${y(v)}H890" stroke="${low}" stroke-width="1" opacity=".5"/>`).join('')}
+   ${form==='bars'?[0,1,2,3,4].map(i=>{const v=[.2,.26,.34,.42,.95][i],w=W/5;return`<rect x="${x0+w*i+w*.14}" y="${y(v)}" width="${w*.72}" height="${v*300}" fill="${i===4?ac:low}"/><text x="${x0+w*(i+.5)}" y="${y(v)-10}" text-anchor="middle" fill="${i===4?ac:dim}" font-weight="700">00</text>`}).join('')
+    :`${form==='area'?`<path d="${path(us)}L890,440L${x0},440Z" fill="${ac}" opacity=".25"/>`:''}<path d="${path(th)}" stroke="${dim}" stroke-width="3"/><path d="${path(us)}" stroke="${ac}" stroke-width="5"/><circle cx="890" cy="${y(.95)}" r="7" fill="${ac}"/><text x="876" y="${y(.95)-12}" text-anchor="end" fill="${ac}" font-weight="700">You</text><text x="876" y="${y(.25)-12}" text-anchor="end" fill="${dim}" font-weight="700">Everyone else</text>`}
+   <text x="${(x0+890)/2}" y="484" text-anchor="middle" fill="${dim}">What runs along the bottom</text><text transform="translate(${x0-18},290) rotate(-90)" text-anchor="middle" fill="${dim}">What you’re measuring (unit)</text></svg>`}
+ if(k===2)body=`<svg class="ct" viewBox="0 0 1000 562" fill="none"><circle cx="270" cy="338" r="176" fill="${blend(on,ink,.14)}"/><circle cx="270" cy="412" r="102" fill="${blend(on,ac,.5)}"/><circle cx="270" cy="466" r="48" fill="${ac}"/>${[['TAM','Everyone it’s for',215,330],['SAM','Who you can reach',345,360],['SOM','What you can win',462,318]].map(([a,t,y,x])=>`<path d="M${x},${y}H505" stroke="${dim}"/><text x="520" y="${y+12}" font-size="38" font-weight="700" fill="${ink}">$00B</text><text x="645" y="${y-4}" font-weight="700" fill="${ink}">${a}</text><text x="645" y="${y+21}" fill="${dim}">${t}</text>`).join('')}</svg>`;
+ if(k===3)body=`<div class="tm">${[0,1,2].map(i=>`<div><div class="pp" style="background:${blend(on,ink,.14)}"><svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="17" fill="${i?low:ac}"/><path d="M17,100C17,74 32,64 50,64S83,74 83,100Z" fill="${i?low:ac}"/></svg></div><b>First Last</b><span>${['CEO','CTO','Head of product'][i]}</span><div class="lg"><i></i><i></i></div></div>`).join('')}</div>`;
+ if(k===4){title=lay==='poster'?'':title;body=`<div class="big" style="color:${ac}">00x</div><p class="cap1">What the number means, in one plain line</p>`}
+ return`<div class="tp y-${lay} ${cls} k${k}" style="--g:${G};--i:${I};--a:${ac};--p:${P};--pi:${PI};--d:${dim};--ds:${blend(I,G,.25)};--lw:${lw.toFixed(2)}cqw;--lh:${lh.toFixed(2)}cqw;font-family:${ff(f[1]||f[0])};--tf:${ff(f[0])}">${b?`<div class="bg${clear?' clear':''}" style="background-image:url('${b}');opacity:${bg.strength??1}"></div>`:''}${pn?'<div class="pnl"></div>':''}${body}<span class="kk">${kick}</span>${title?`<h3>${title}</h3>`:''}${lg?`<img class="lo" src="${lg}" alt="">`:''}<span class="pg">${k+2}</span></div>`}
+/* a cover or an ending can be picked the moment it's drawn. Its name and reason arrive a little later, in the same order */
+const DR={};const drew=t=>{const a=[];((S.making||{})[t]||[]).forEach(x=>a[x.n-1]=x);let n=0;while(a[n])n++;if(n)DR[t]=a.slice(0,n).map(x=>({name:'',why:'',url:x.url}));return DR[t]||[]};
+const list1=t=>{const k={cover:'covers',ending:'endings'}[t];if(!k)return styles();const l=LO()[k]||[];return l.length?l:drew(k)},nm9=(t,i)=>list1(t)[i].name||WORD[t][0][0].toUpperCase()+WORD[t][0].slice(1)+' '+L[i],at2=t=>(t||tab)==='cover'?cov:(t||tab)==='ending'?end:sty;
+/* a step is loaded once every option on it is up. Until then nothing offers to move on */
+const loaded=t=>{const n=list1(t).length;return!!S.options&&n>0&&(t==='slides'||n>=(t==='ending'?3:6)||!W().on||!!S.choice)};
+const full=()=>loaded('cover')&&loaded('ending');
+const choiceNow=()=>({pick:L[sty],style:Object.fromEntries(PARTS.map(([k])=>[k,L[sty]])),cover:L[cov],line:lineNow(cov),ending:L[end]});
+const lineNow=i=>i===cov&&line!=null?line:((LO().covers||[])[i]||{}).line??'',same=()=>{const c=S.choice,n=choiceNow();return!!c&&JSON.stringify([c.style,c.cover,c.line,c.ending])===JSON.stringify([n.style,n.cover,n.line,n.ending])};
+const WORD={slides:['style','Pick your slides','How every slide will look. Choose one, or click it to see it big.'],cover:['cover','Pick your cover','Six different ideas. Choose one, or click it to see it big.'],ending:['ending','Pick your ending','This one stays on the screen while you take questions.']};
+/* come back to what they chose, once */
+function recall(){const c=S.choice;if(picked||!c||!c.style||!S.options)return;picked=1;const i=x=>Math.max(0,L.indexOf(x));sty=i(c.pick);cov=i(c.cover);end=i(c.ending);line=c.line===((S.options.covers||[])[cov]||{}).line?null:c.line;got1={slides:1,cover:1,ending:1};tab='done'}
+const face=(t,i,k=0)=>t==='slides'?tpl(allOf(i),k):`<img src="${list1(t)[i].url}" alt="">`;
+/* one thing at a time: slides, then a cover, then an ending. A grid of all of them, and each one opens up large */
+function drawLooks(){if(!S.approved&&!S.options)return;recall();styles().forEach(x=>(x.fonts||[]).forEach(f=>font(f.name)));
+ const note=S.choice?null:S.lookNote,held=isHeld(),m=S.making||{},hd=(h,p)=>`<div class="hd1"><h1>${h}</h1>${p?`<p class="take">${p}</p>`:''}</div>`;let h,g,cards=null;
+ if(tab==='done'&&!full())tab='ending';const list=tab==='done'?[]:list1(tab);if(pop!=null&&!list[pop])pop=null;
+ if(tab==='done'){h=`<div class="chosen">${TABS.map(t=>`<button class="pcard" data-change="${t}"><span class="th">${face(t,at2(t))}</span><span class="pn"><b>${t[0].toUpperCase()+t.slice(1)}</b><em>Change</em></span><span class="pw">${esc(nm9(t,at2(t)))}</span></button>`).join('')}</div>`}
+ else if(pop==null){const n=tab==='ending'?Math.max(3,list.length):6,w=WORD[tab][0],drawn=[],first=!held&&(!loaded(tab)||!!note),W=w[0].toUpperCase()+w.slice(1);if(tab!=='slides'&&!list.length)(m[tab==='cover'?'covers':'endings']||[]).forEach(x=>drawn[x.n-1]=x);
+  cards=Array.from({length:Math.max(n,list.length)},(_,i)=>{const x=list[i],on=got1[tab]&&at2()===i;
+   return x?`<div class="pcard${on?' on':''}"><button class="po" data-open="${i}" aria-label="See ${w} ${L[i]}${x.name?', '+esc(x.name):''} big"><span class="th">${face(tab,i)}</span>${tab==='slides'?`<span class="four">${[1,2,3,4].map(k=>`<span class="th">${tpl(allOf(i),k)}</span>`).join('')}</span>`:''}</button><div class="pn"><i>${L[i]}</i><b>${esc(x.name)}</b>${first?'':`<button class="pick9" data-pick="${i}" aria-label="Choose ${w} ${L[i]}">${on?'Your Pick':'Choose'}</button>`}</div><span class="pw">${x.current&&!/\bnow\b/i.test(x.why||'')?'<b>What you have now.</b> ':''}${esc(x.why)}</span></div>`
+    :`<div class="pcard going${held?' off':''}"><span class="th">${drawn[i]?`<img src="${drawn[i].url}" alt="">`:held?'':'<i class="spin"></i>'}</span><span class="pn"><i>${L[i]}</i><b>${drawn[i]?'Just drawn, checking it':''}</b></span></div>`});h=`<div class="${first?'wf':''}" data-t="${tab}" style="--n:${cards.length}">${first?'<div id="dwspot"></div>':''}<div class="pgrid"></div></div>`}
+ else{const x=list[pop],w=WORD[tab][0];
+  h=`<div class="popen"><div class="alts"><button class="back" data-back="1">${icon('M19 12H5M11 6l-6 6 6 6')}All ${w==='cover'?'covers':w==='ending'?'endings':'styles'}</button>${list.map((y,i)=>`<button class="alt${i===pop?' on':''}" data-open="${i}" aria-label="${w} ${L[i]}, ${esc(y.name)}"${i===pop?' aria-current="true"':''}><i>${L[i]}</i><span class="th">${face(tab,i,eg)}</span></button>`).join('')}</div>
+   <div class="big9"><div class="pshow th">${face(tab,pop,eg)}</div>${tab==='slides'?`<div class="five">${SAMPLES.map((n,k)=>`<button data-eg="${k}" class="${k===eg?'on':''}" aria-label="${n}"><span class="th">${tpl(allOf(pop),k)}</span></button>`).join('')}</div>`:''}</div></div>`}
+ if(put($('pmain'),h)&&drawLooks.t!==tab+pop)$('pmain').scrollTop=0;if(cards)fill($('pmain').querySelector('.pgrid'),cards);if(pop!=null&&drawLooks.t!==tab+pop){const a=$('pmain').querySelector('.alt.on');a&&a.scrollIntoView({block:'nearest',inline:'nearest'})}drawLooks.t=tab+pop;$('pmain').classList.toggle('busy',!!note);
+ /* the side: every step, what is picked, what is still being drawn */
+ const steps=`<ol class="road">${TABS.map((t,i)=>{const ok=got1[t]&&list1(t)[at2(t)],on=t===tab,n=list1(t).length,d=t==='slides'?0:(m[t==='cover'?'covers':'endings']||[]).length,of=t==='ending'?3:6;return`<li class="${on?'on':ok?'ok':''}"><span class="m">${ok&&!on?TICK:on?'<i class="dot"></i>':''}</span><span>${ok&&!on?`<button class="link" data-change="${t}">${WORD[t][1].replace('Pick y','Y')}</button>`:WORD[t][1]}<small>${ok?esc(list1(t)[at2(t)].name?L[at2(t)]+', '+list1(t)[at2(t)].name:nm9(t,at2(t))):loaded(t)?`${n} to choose from`:`Drawing them now, ${Math.min(Math.max(d,n),of)} of ${of}`}</small></span></li>`}).join('')}<li class="${tab==='done'?'on':''}"><span class="m">${tab==='done'?'<i class="dot"></i>':''}</span><span>Build your deck</span></li></ol>`;
+ if(held&&!full())g=`<div class="hd1">${nudge()}</div>`;
+ else if(note)g=`<div class="hd1"><h1>Making that change</h1><p class="take">You said: “${esc(note.note)}”</p>${did('clock4')}</div>`;
+ else if(!S.options)g=hd('Designing your styles','You can choose once all six are here.')+`<div class="mx">${road('clock4')}</div>`;
+ else if(tab==='done')g=hd(S.choice?'What you picked':'Ready to build','')+`<div class="mx">${steps}</div>`;
+ else if(pop==null)g=hd(WORD[tab][1],loaded(tab)?WORD[tab][2]:'We’re still drawing these. You can choose once they’re all here.')+`<div class="mx">${steps}</div>`;
+ else{const x=list[pop],w=WORD[tab][0];g=hd(esc(nm9(tab,pop)),esc(x.why)).replace('<h1','<p class="which"><i>'+L[pop]+'</i>'+w[0].toUpperCase()+w.slice(1)+' '+L[pop]+', '+(pop+1)+' of '+list.length+'</p><h1');
+  if(tab==='slides')g+=`<div class="mx facts"><div><h2>Colors</h2><span class="dots">${(x.colors||[]).map(c=>`<i style="background:${esc(c.hex)}" title="${esc(c.name||c.hex)}"></i>`).join('')}</span></div><div><h2>Type</h2><p style="font-family:'${esc(((x.fonts||[])[0]||{}).name)}','Instrument Sans',sans-serif">${esc((x.fonts||[]).map(f=>f.name).join(' and '))}</p></div><div><h2>Backgrounds</h2><p>${esc((x.backgrounds||{}).about||'')}</p></div><div><h2>Pictures</h2><p>${esc((x.pictures||{}).about||'')}</p></div></div>`;
+  if(tab==='cover'&&x.line){const ls=[...new Set([x.line,...(LO().lines||[])])],cur=lineNow(pop);g+=`<div class="mx"><div class="mr wd"><h2>The words on it</h2>${ls.map(t=>`<button data-w="${esc(t)}" aria-pressed="${t===cur}">${esc(t)}</button>`).join('')}<input id="ownLine" maxlength="60" aria-label="Write your own line" placeholder="Or write your own" value="${ls.includes(cur)?'':esc(cur)}"></div>${cur!==x.line?'<p class="hint">These words go on the cover when we build the deck.</p>':''}</div>`}}
+ if(put($('guide'),g)&&drawLooks.g!==tab+pop)$('guide').scrollTop=0;drawLooks.g=tab+pop;
+ tick();const pk=!!S.choice,off=!!note||pk||!S.options||!list.length;$('lookAsk').hidden=tab==='done'||!S.options;$('lookText').disabled=$('lookSend').disabled=off;$('lookText').placeholder=pk?'Ask for changes on the new deck':note?'We’re on it':pop==null?`Want a different ${(WORD[tab]||WORD.slides)[0]}? Say what`:`What would you change about this ${(WORD[tab]||WORD.slides)[0]}?`}
+const LAY={editorial:'Words on one side, a picture running off the other',desk:'Headline across the top, picture edge to edge under it',poster:'Very large type, one idea a slide',cinematic:'Full pictures with the words on top',product:'Your product, large, with short points beside it',sheet:'Everything sits on one clean sheet'};
+const font=n=>{if(!n||font[n])return;font[n]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css?family='+encodeURIComponent(n)+':400,600,700&display=swap';document.head.appendChild(l)};
+const open1=i=>{const n=list1(tab).length;pop=i==null?null:Math.max(0,Math.min(n-1,i));if(tab==='cover'&&pop!=null&&pop!==cov){cov=pop;line=null;got1.cover=0}drawLooks();ahead()};
+const toTab=t=>{tab=t;pop=null;eg=0;drawLooks();ahead()};
+const take=i=>{if(tab==='slides')sty=i;else if(tab==='cover'){if(i!==cov)line=null;cov=i}else end=i;got1[tab]=1;toTab([...TABS,'done'].slice(TABS.indexOf(tab)+1).find(t=>t==='done'||!got1[t]))};
+$('pmain').onclick=e=>{const c=e.target.closest('.pcard'),b=e.target.closest('button')||c&&c.querySelector('.po');if(!b)return;const d=b.dataset;if(d.pick!=null)take(+d.pick);else if(d.open!=null)open1(+d.open);else if(d.back)open1(null);else if(d.eg!=null){eg=+d.eg;drawLooks()}else if(d.change)toTab(d.change)};
+$('guide').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.change)return toTab(b.dataset.change);if(b.dataset.w==null)return;line=b.dataset.w;drawLooks();ahead();const n=$('guide').querySelector('.wd [aria-pressed=true]');if(n)n.focus({preventScroll:true})};
+$('guide').addEventListener('change',e=>{if(e.target.id==='ownLine'){line=e.target.value.trim()||null;drawLooks();ahead()}});
+addEventListener('keydown',e=>{if(view!=='looks'||pop==null||/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k={ArrowUp:-1,ArrowDown:1}[e.key],h={ArrowLeft:-1,ArrowRight:1}[e.key];
+ if(e.key==='Escape')open1(null);else if(k){e.preventDefault();open1(pop+k)}else if(h&&tab==='slides'){e.preventDefault();eg=Math.max(0,Math.min(SAMPLES.length-1,eg+h));drawLooks()}else if(h){e.preventDefault();open1(pop+h)}});
+/* one button forward. It only shows once there is something to go forward with */
+const lookGo=()=>tab!=='done'&&!loaded(tab)?'':tab==='done'?(S.choice&&same()?'See Your Deck':S.choice?'Rebuild Like This':'Build My Deck'):pop!=null?`Choose ${WORD[tab][0][0].toUpperCase()+WORD[tab][0].slice(1)} ${L[pop]}`:got1[tab]?(tab==='slides'?loaded('cover')&&'Next: Cover':tab==='cover'?loaded('ending')&&'Next: Ending':full()&&'Next: Build')||'':'';
+$('lookOk').onclick=async()=>{if(tab!=='done')return take(pop??at2());
+ if(S.choice&&same())return go(S.deck?'deck':'work');
+ const c=choiceNow(),was=S.choice,st=S.status,t=Date.now()/1000;busy=true;S.choice=c;S.waiting=0;S.status={...st,stage:'building',stage_at:t,text:'Building the full deck',log:[]};drawHero.i=undefined;home=S.deck?'deck':'work';go(home);draw();
+ try{await api('/api/choice',c);busy=false;poll()}catch(e){busy=false;S.choice=was;S.status=st;home='looks';go('looks');draw();toast('Not sent. This page lost its connection.')}};
+$('lookSend').onclick=async()=>{const note=$('lookText').value.trim();if(!note)return $('lookText').focus();const st=S.status,t=Date.now()/1000;busy=true;pop=null;S.lookNote={note,tab};S.waiting=0;S.status={...st,stage:'directions',stage_at:t,text:'Got your note',log:[{text:'Got your note',at:t}]};$('lookText').value='';grow($('lookText'));draw();
+ try{await api('/api/look-note',{note,about:tab,look:L[pop??at2()],now:choiceNow()});busy=false;poll()}catch(e){busy=false;S.lookNote=null;S.status=st;draw();$('lookText').value=note;toast('Not sent. This page lost its connection.')}};
+$('lookText').oninput=e=>grow(e.target);$('lookText').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('lookSend').click()}};
+
+/* ---- deck ---- */
+let drafts={};
+function fit(){const im=$('big');if(!im.naturalWidth)return;const r=$('stagewrap').getBoundingClientRect(),q=im.naturalHeight/im.naturalWidth,W=r.width;document.documentElement.style.setProperty('--ard',1/q);$('stage').style.width=W+'px';$('stage').style.height=W*q+'px'}
+new ResizeObserver(fit).observe($('stagewrap'));$('big').onload=fit;
+/* the side is a chat about the slide on screen: what I need from them, what they asked, what I did */
+let re0=null;
+const CHIPS=['Try a different design','Fewer words','Use a different picture'];
+function reply(x){re0=x;$('re').hidden=!x;put($('re'),x?`<span>${esc(x)}</span><button aria-label="Cancel" data-x="1">${icon('M6 6l12 12M18 6L6 18')}</button>`:'')}
+$('re').onclick=e=>{if(e.target.closest('[data-x]'))reply(null)};
+/* one conversation per slide. My question sits on the box they type in; what came of their answer is my reply to it */
+/* what is true of this slide right now: being read, being changed, waiting its turn, or already changed */
+const here=n=>(S.pending||[]).filter(p=>p.slide===n&&!p.about&&!p.sorting),other1=n=>{const s=S.status||{},l=s.stage==='revising'?[...(s.text||'').matchAll(/slides? (\d+)/gi)].map(m=>+m[1]):[];return l.length&&!l.includes(n)?l[0]:0},redo=n=>!isHeld()&&here(n).some(p=>!p.drawn)&&!other1(n);
+function doing(n,l){if(l.every(p=>p.drawn))return'The new one is up. We’re giving it a last check';if(!l.some(p=>p.seen))return'Got it. Starting now';const o=other1(n),s=S.status||{};return o?`We’re on slide ${o} now. This one is next`:s.stage==='revising'?esc(s.text):'Working on it'}
+function drawChat(){drawPeek();drawAsks();const n=cur+1,open=OPEN(),q=ask9(),held=isHeld();put($('ph9'),`<h1>Slide ${n}</h1><button class="link" aria-pressed="${hist}">${hist?'Back to chat':'History'}</button>`);$('ask').hidden=hist;
+ $('qcard').hidden=!q;$('ask').closest('.panel').classList.toggle('has-q',!!q);put($('qcard'),q?`<small>We need this from you</small><p>${esc(q.q)}</p>`:'');
+ const back=!q&&!hist&&calm!==cur&&open.some(x=>x.n===n);$('alt9').hidden=!q&&!back;put($('alt9'),q?'<button data-skip="1">Not sure yet</button><button data-else="1">Change something else</button>':back?'<button data-q="1">Back to the question</button>':'');
+ const nx=calm===cur&&!hist&&nextQ();$('nextq').hidden=!nx;put($('nextq'),nx?`<span>Next question</span><span>${nx.n===n?'This slide':'Slide '+nx.n}</span>`:'');
+ const any=open.length||(S.chat||[]).some(isAns);$('left9').hidden=!any||hist;put($('left9'),`<span>${open.length?`${open.length} question${open.length>1?'s':''} left`:'All questions answered'}</span><button data-list="1">${open.length?'See all':'See your answers'}</button>`);
+ $('askText').placeholder=q?'Your answer':re0?'Say what to change':`What should change on slide ${n}?`;
+ if(hist){put($('chips'),'');drawChat.k='h';return drawHist()}
+ const d=S.deck,all=(S.chat||[]).filter(m=>m.slide===n),pend=here(n),think=(S.pending||[]).some(p=>p.slide===n&&p.sorting),outs=(S.outcomes||[]).filter(o=>o.slide===n),me=x=>`<div class="m">${x}</div>`;
+ /* an answer already gets its own reply, so the note that goes with the same rebuild would only say it twice */
+ const twice=m=>!m.you&&!m.quick&&outs.some(o=>m.ts>=o.ts&&m.ts-o.ts<900)&&!all.some(x=>x.you&&!isAns(x)&&x.ts<m.ts&&!all.some(y=>!y.you&&y.ts>x.ts&&y.ts<m.ts));
+ const got=all.filter(m=>!twice(m)),skips=(S.skipped||[]).filter(x=>x.slide===n&&!ANS()[keyQ(n,x.q)]),last=got.filter(m=>!m.you).pop(),L=[...got,...skips.map(x=>({...x,skip:1}))].sort((a,b)=>a.ts-b.ts);
+ let h='';
+ h+=L.length||q?'':me('What should we change on this slide? Say it here, or click anything on the slide to point at it.');
+ h+=L.map(m=>m.skip?`<div class="m you"><small>${esc(m.q)}</small>Not sure yet</div>${me('No problem. Let’s leave the slide as it is for now.<button class="link" data-unskip="'+esc(m.q)+'">Answer it now</button>')}`
+  :m.you?`<div class="m you">${m.about?`<small>${esc(m.about)}</small>`:''}${esc(m.text)}</div>${isAns(m)?me('<div class="how">'+came(m)+'</div>'):''}`
+  :me(esc(m.text)+(m===last&&!m.quick&&vers(n).length>1?'<button class="link" data-before="1">See how it was before</button>':''))).join('');
+ if(pend.length)h+=held?me(nudge()):`<div class="m wk"><i class="spin"></i><span>${doing(n,pend)}</span></div>`;
+ if(think)h+='<div class="m dots" aria-label="Writing a reply"><i></i><i></i><i></i></div>';
+ put($('chips'),q||calm===cur&&nx||pend.length||think?'':CHIPS.map(t=>`<button>${t}</button>`).join(''));
+ const c=$('chat'),k=[n,L.length,pend.length,think,q?1:0,$('chips').childElementCount,$('nextq').hidden].join();if(put(c,h)|(drawChat.k!==k))c.scrollTop=c.scrollHeight;drawChat.k=k}
+$('chat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;if(x.before){hist=true;peek=(vers(cur+1).slice(-2)[0]||{}).v||null;return show(cur)}if(x.v||x.use)return histGo(x);if(x.undo||x.force)return after9(b);if(x.unskip)return skip9({n:cur+1,q:x.unskip},false)};
+/* ---- my questions: one list for the whole deck, what they answered, and what I did with it ---- */
+let qAt=null,other=null,calm=null;       /* other: the slide where they'd rather ask for a change; calm: the slide they just answered on */
+const keyQ=(n,q)=>n+'\n'+q,isAns=m=>m.you&&(m.q||!!m.about&&((S.deck.slides[m.slide-1]||{}).todo||[]).some(t=>t.q===m.about)&&!(S.chat||[]).some(x=>x.q&&x.about===m.about&&x.slide===m.slide));
+const ANS=()=>{const o={};(S.chat||[]).filter(isAns).forEach(m=>o[keyQ(m.slide,m.about)]=m);return o};
+const OPEN=()=>{const a=ANS();return S.deck.slides.flatMap((s,i)=>(s.todo||[]).map(t=>({n:i+1,q:t.q,at:t.at,k:keyQ(i+1,t.q)}))).filter(x=>!a[x.k]&&!(S.skipped||[]).some(z=>keyQ(z.slide,z.q)===x.k))};
+const ask9=()=>hist||other===cur||calm===cur?null:OPEN().find(x=>x.n===cur+1&&x.k===qAt)||OPEN().find(x=>x.n===cur+1)||null;
+const nextQ=()=>{const l=OPEN();return l.find(x=>x.n===cur+1)||l.find(x=>x.n>cur+1)||l[0]};
+const PEN9='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19z"/></svg>',STAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+/* what came of one answer. An answer I left off the slide can still be put on it, and a slide I changed can go back */
+function came(m){const k=keyQ(m.slide,m.about),o=(S.outcomes||[]).find(x=>keyQ(x.slide,x.q)===k&&x.ts>m.ts),more=(S.chat||[]).find(x=>x.you&&!x.q&&x.about===m.about&&x.slide===m.slide&&o&&x.ts>o.ts),id=idOf(m.slide),vs=vers(m.slide),v=o&&vs.find(x=>x.at>=(more?more.ts:o.ts)&&x.who==='me');
+ const wait=t=>`<i class="spin"></i><span>${t}</span>`;if(isHeld()&&!o)return`${STAY}<span>Waiting. ${esc((S.worker||{}).error||'This page isn’t connected to your AI right now.')}</span>`;
+ if(!o)return (S.pending||[]).some(p=>p.about===m.about&&p.slide===m.slide)?wait('Deciding if the slide needs it'):`${STAY}<span>Got it</span>`;
+ if((o.did==='changed'||more)&&!v)return wait(more?'Changing the slide':esc(o.why));
+ if(o.did==='changed'||more){const last=vs[vs.length-1]===v,b=VS()[VS().indexOf(v)-1];return`${PEN9}<span><strong>Changed the slide</strong>${more?'You asked us to use it.':esc(o.why)}${last&&b&&b.ids.includes(id)&&!(S.pending||[]).length?`<button class="link" data-undo="${b.v}" data-n="${m.slide}">Put it back</button>`:''}</span>`}
+ return`${STAY}<span><strong>Left the slide as it is</strong>${esc(o.why)}<button class="link" data-force="${esc(k)}">Change it anyway</button></span>`}
+/* the pen marks for my questions on this slide */
+function drawAsks(){const open=OPEN(),q=ask9();
+ const here=open.filter(x=>x.n===cur+1&&x.at),ar=1/((($('big').naturalHeight||9)/($('big').naturalWidth||16)));
+ put($('asks'),!here.length?'':marks(here.map(x=>({title:x.q,at:x.at})),ar,'').replace(/<g data-n="(\d+)">(<path class="case"[^>]*? d="([^"]*)"\/>)/g,(_,i,c,d9)=>`<g data-k="${esc(here[i].k)}"><path class="grab" d="${d9}"/>${c}`));
+ $('asks').querySelectorAll('g').forEach(g=>g.classList.toggle('on',!!q&&g.dataset.k===q.k))}
+const openQ=k=>{const x=OPEN().find(x=>x.k===k);if(!x)return;endEdit();wall=peek=null;hist=false;other=calm=null;qAt=k;show(x.n-1);$('askText').focus({preventScroll:true})};
+async function skip9(x,on){try{await api('/api/skip',{slide:x.n,q:x.q,on})}catch(e){return toast('Not saved. This page lost its connection.')}
+ S.skipped=(S.skipped||[]).filter(z=>keyQ(z.slide,z.q)!==keyQ(x.n,x.q));if(on){S.skipped.push({slide:x.n,q:x.q,ts:Date.now()/1000});calm=cur;show(cur);(($('nextq').hidden?null:$('nextq'))||$('askText')).focus({preventScroll:true})}else openQ(keyQ(x.n,x.q));poll()}
+async function answer9(x,v){if(answer9.on)return false;answer9.on=1;try{await api('/api/change',{slide:x.n,text:v,about:x.q,q:true})}catch(e){toast('Not saved. This page lost its connection.');return false}finally{answer9.on=0}if(v.includes('?'))return true;
+ S.chat=[...(S.chat||[]),{slide:x.n,you:true,q:true,about:x.q,text:v,ts:Date.now()/1000}];S.pending=[...(S.pending||[]),{slide:x.n,text:v,about:x.q}];calm=x.n-1;return true}
+async function after9(b){const x=b.dataset;
+ if(x.undo){const n=+x.n;b.disabled=true;b.textContent='Putting it back';show(n-1);$('stage').classList.add('busy');let r;try{r=await api('/api/restore',{version:+x.undo,slide:n})}catch(e){r={error:'the page lost its connection'}}$('all9')._h=$('chat')._h=null;await poll();$('stage').classList.remove('busy');return toast(r.ok?`Slide ${n} is back the way it was`:'Nothing changed: '+r.error)}
+ const m=ANS()[x.force];if(!m)return;b.disabled=true;try{await api('/api/change',{slide:m.slide,text:'Use my answer on this slide: '+m.text,about:m.about})}catch(e){b.disabled=false;return toast('Not sent. This page lost its connection.')}wall=null;show(m.slide-1);return poll()}
+$('nextq').onclick=()=>{const x=nextQ();if(x)openQ(x.k)};
+$('left9').onclick=e=>{if(e.target.closest('button'))goWall('questions')};
+$('alt9').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.skip){const x=ask9();if(x)skip9(x,true)}else{other=b.dataset.else?cur:null;show(cur);$('askText').focus({preventScroll:true})}};
+/* hover links a question to its mark, both ways */
+document.addEventListener('mouseover',e=>{if(view!=='deck')return;const x=e.target.closest&&e.target.closest('#asks g'),k=x?x.dataset.k:null;document.querySelectorAll('#asks g').forEach(z=>z.classList.toggle('hov',k!=null&&z.dataset.k===k));
+ const o=document.querySelector('.qtip');if(o)o.remove();if(!x||!x.closest('#asks')||(ask9()||{}).k===k)return;const b=x.getBoundingClientRect(),s=$('stage').getBoundingClientRect(),t=document.createElement('div'),dn=b.top-s.top<70;t.className='qtip'+(dn?' dn':'');t.textContent=k.split('\n').slice(1).join('\n');t.style.cssText=`left:${Math.max(140,Math.min(s.width-140,b.left-s.left+b.width/2))}px;top:${dn?b.bottom-s.top+10:b.top-s.top-10}px`;$('stage').appendChild(t)});
+$('asks').onclick=e=>{const g=e.target.closest('g');if(g){const t=document.querySelector('.qtip');if(t)t.remove();openQ(g.dataset.k)}};
+/* ---- history: every version of this slide, and of the whole deck. Looking changes nothing; using one adds a new version on top ---- */
+let hist=false,peek=null;
+const VS=()=>S.history||[],idOf=n=>((VS().slice(-1)[0]||{}).ids||[])[n-1],vers=n=>VS().filter(v=>idOf(n) in v.slides);
+const when=t=>{const d=new Date(t*1000),h=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?h:d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+h};
+const picOf=(v,id)=>v.pics[v.ids.indexOf(id)]||'';
+/* an old version shows where the slide is */
+function drawPeek(){const v=peek?VS().find(x=>x.v===peek):null,one=v&&picOf(v,idOf(cur+1));
+ $('peek').hidden=!one;put($('peek'),one?`<img src="${one}" alt="Slide ${cur+1} at ${when(v.at)}"><span class="pk">${when(v.at)}</span>`:'');}
+const said9=(v,id)=>v.slides[id]||v.why||(v.who==='you'?'You changed this':'We changed this slide');
+/* this slide's versions, newest first, in place of the chat */
+function drawHist(){const n=cur+1,id=idOf(n),l=vers(n).slice().reverse(),w=(S.pending||[]).length;if(peek&&!l.some(v=>v.v===peek))peek=null;
+ const h=l.map((v,i)=>{const on=i?peek===v.v:peek==null;return`<div class="ver${on?' on':''}"><button data-v="${i?v.v:0}" aria-pressed="${on}"><span class="th"><img src="${picOf(v,id)}" alt=""></span><b>${i?when(v.at):'Now'}</b><span>${esc(said9(v,id))}</span></button>${i&&on?`<button class="primary" data-use="${v.v}"${w?' disabled':''}>${w?'Wait for the change to finish':'Use This Version'}</button>`:''}</div>`}).join('')+(l.length<2?'<p class="none9">This slide hasn’t changed yet. Every change shows up here, and you can go back to any of them.</p>':'');
+ if(put($('chat'),h)&&drawHist.n!==n)$('chat').scrollTop=0;drawHist.n=n}
+$('ph9').onclick=e=>{if(e.target.closest('button')){endEdit();reply(null);hist=!hist;peek=null;show(cur)}};
+async function histGo(x){if(x.v){peek=+x.v||null;return show(cur)}
+ const v=+x.use,one=!wall,n=cur+1,was9=when((VS().find(z=>z.v===v)||{at:0}).at);$('stage').classList.add('busy');document.querySelectorAll('[data-use]').forEach(b=>{b.disabled=true;b.textContent='Bringing it back'});let r;
+ try{r=await api('/api/restore',{version:v,slide:one?n:null})}catch(e){r={error:'the page lost its connection'}}if(r.ok){peek=wv=null;if(!one)wall='slides'}$('chat')._h=$('all9')._h=null;await poll();$('stage').classList.remove('busy');
+ toast(r.ok?`${one?'Slide '+n:'The deck'} is back to how it was at ${was9}. The one you had is still there too`:'Nothing changed: '+r.error)}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){endEdit();ask1(b.textContent)}};
+async function ask1(text){const about=re0;try{await api('/api/change',{slide:cur+1,text,about})}catch(e){toast('Not sent. This page lost its connection.');return false}reply(null);poll();return true}
+/* links that are really in the file, laid over the picture of the slide. Addresses come from an uploaded deck, so only web and mail ones count */
+const safeUrl=u=>/^(https?:\/\/|mailto:)/i.test(u||''),goesTo=u=>/^mailto:/i.test(u)?'Email '+u.slice(7).split('?')[0]:'Open '+u.replace(/^https?:\/\/(www\.)?/i,'').replace(/[/?].*$/,'');
+const areas=(ls,cls='ln')=>(ls||[]).filter(l=>safeUrl(l.url)).map((l,i)=>{const[x,y,w,h]=l.box,p=n=>(n*100).toFixed(2)+'%';return`<a class="${cls}" data-l="${i}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc(l.url)}" ${cls==='ln'?`aria-label="${esc(goesTo(l.url))}" style="left:${p(x)};top:${p(y)};width:${p(w)};height:${p(h)}"`:`style="${x+w>.8?`right:${p(1-x-w)};top:${p(y)};transform:translateY(-100%)`:`left:${p(x+w)};top:${p(y+h/2)};transform:translateY(-50%)`}"`}>${cls==='ln'?'':esc(goesTo(l.url))}</a>`}).join('');
+/* the links sit on the picture's real box, whatever shape the screen is */
+function overShow(){const im=$('show').querySelector('img');if($('show').hidden||!im.naturalWidth)return;const W=innerWidth,H=innerHeight,k=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;$('shl').style.cssText=`left:${(W-w)/2}px;top:${(H-h)/2}px;width:${w}px;height:${h}px`;put($('shl'),areas(S.deck.slides[cur].links))}
+addEventListener('resize',overShow);$('show').querySelector('img').addEventListener('load',overShow);
+let toLink=0;$('shl').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.stopPropagation();toLink=Date.now();a.blur()}});
+$('stage').addEventListener('mousemove',e=>{if(e.target.closest('.lp'))return;const r=$('stage').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,s=S.deck&&S.deck.slides[cur],ls=((s||{}).links||[]).filter(l=>safeUrl(l.url));let best=-1,size=9;
+ ls.forEach((l,i)=>{const[a,b,w,h]=l.box;if(x>=a-.004&&x<=a+w+.004&&y>=b-.006&&y<=Math.max(b+h,b+.07)&&w*h<size){best=i;size=w*h}});[...$('lps').children].forEach(p=>p.classList.toggle('on',+p.dataset.l===best))});
+$('stage').addEventListener('mouseleave',()=>[...$('lps').children].forEach(p=>p.classList.remove('on')));
+function show(i){const d=S.deck;if(!d)return;drawWall();const was=cur;cur=Math.max(0,Math.min(i,d.slides.length-1));if(was!==cur){if(other!==cur)other=null;if(calm!==cur)calm=null;peek=null;drafts[was]=$('askText').value;endEdit();reply(null);$('askText').value=drafts[cur]||''}drawChat();$('stage').classList.toggle('redo',redo(cur+1));
+ const s=d.slides[cur];if($('big').getAttribute('src')!==s.img){$('big').src=s.img;lit('amb2',s.img)}$('big').alt='Slide '+(cur+1)+': '+s.title;
+ const k=s.img+cur;if(show.k!==k){show.k=k;$('stage').querySelectorAll('.hit').forEach(h=>h.remove());$('stage').querySelectorAll('.ln').forEach(h=>h.remove());$('big').insertAdjacentHTML('afterend',areas(s.links).replace(/class="ln"/g,'class="ln" tabindex="-1"'));put($('lps'),areas(s.links,'lp'));
+  [...s.fields.map(f=>({...f,kind:'words'})),...(s.things||[])].forEach(f=>{if(!f.box)return;const h=document.createElement('button');h.className='hit';h.setAttribute('aria-label',f.kind==='words'?'Words: '+f.text.slice(0,60):'The '+f.kind+(f.name?': '+f.name:''));const[x,y,w,hh]=f.box;Object.assign(h.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:hh*100+'%',zIndex:1+Math.round((1-w*hh)*100)});h._f=f;h.onclick=e=>{if(!e.detail)point(f,h)};$('stage').appendChild(h)})}
+ if(document.activeElement!==$('notesText'))$('notesText').value=s.notes||'';
+ [...$('strip').children].forEach((b,j)=>b.classList.toggle('on',j===cur));const on=$('strip').children[cur];on&&on.scrollIntoView({block:'nearest',inline:'nearest'});if(on&&$('strip').contains(document.activeElement))on.focus({preventScroll:true});
+ if(!$('show').hidden){$('show').firstElementChild.src=s.img;overShow()}}
+/* point at anything on the slide: words, a picture, a chart, or a part they draw around. A small box opens right there */
+let say=null;
+const about9=f=>f.kind==='words'?'“'+f.text.replace(/\s+/g,' ').trim().slice(0,70)+'”':f.kind==='spot'?'The part I circled':'The '+f.kind;
+function point(f,h){if($('stage').classList.contains('busy')||peek)return;const was=say&&!say.words?$('sayText').value:'';endEdit();say={f,h,slide:cur};if(h)h.classList.add('on');ring9(f.kind==='spot'?f.box:null);$('say9').hidden=false;mode9(false,was)}
+function mode9(words,v){const f=say.f;say.words=words;put($('say9'),`<div class="re"><span>${esc(words?'Edit the words':about9(f))}</span><button type="button" aria-label="Close" data-x="1">${icon('M6 6l12 12M18 6L6 18')}</button></div><textarea id="sayText" rows="1" aria-label="${words?'The words on the slide':'What should change here?'}" placeholder="What should change here?"></textarea><div class="ac">${f.kind==='words'&&!words?`<button type="button" class="link" data-w="1">Edit the words myself</button>`:''}<button class="primary">${words?'Save':'Send'}</button></div>`);
+ const t=$('sayText');t.value=words?f.text:v||'';t.oninput=()=>{grow(t);put9()};grow(t);put9();t.focus({preventScroll:true});if(words)t.setSelectionRange(t.value.length,t.value.length)}
+/* under what they picked, above it when there is no room, and never off the page */
+function put9(){if(!say)return;const b=$('say9'),r=$('stage').getBoundingClientRect(),m=$('stagewrap').closest('.mid1').getBoundingClientRect(),[x,y,w,h]=say.f.box,W=Math.min(320,r.width),H=b.offsetHeight,lo=Math.min(innerHeight,innerWidth<900?1e9:m.bottom)-r.top-10,hi=Math.max(0,innerWidth<900?-1e9:m.top)-r.top+10;let top=(y+h)*r.height+12;
+ if(top+H>lo)top=y*r.height-H-12;if(top<hi)top=Math.max(hi,lo-H);b.style.cssText=`width:${W}px;left:${Math.max(0,Math.min(r.width-W,(x+w/2)*r.width-W/2))}px;top:${top}px`}
+const ring9=b=>put($('ring9'),b?`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="${b[0]*100}" y="${b[1]*100}" width="${b[2]*100}" height="${b[3]*100}" rx="1.6" ry="2.8"/></svg>`:'');
+function endEdit(){if(!say)return;if(say.h)say.h.classList.remove('on');say=null;$('say9').hidden=true;$('say9')._h=null;$('say9').innerHTML='';ring9(null)}
+$('say9').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)endEdit();if(b.dataset.w)mode9(true)};
+$('say9').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='sayText'){e.preventDefault();$('say9').requestSubmit()}if(e.key==='Escape')endEdit()};
+$('say9').onsubmit=async e=>{e.preventDefault();if(!say)return;const{f,slide,words}=say,v=$('sayText').value;if(!v.trim())return $('sayText').focus();
+ if(words){const note=remark(f.text,v);if(!note){endEdit();if(v!==f.text)await edit({slide:slide+1,fields:{[f.id]:v}},'Saved to your deck');return}if(await tell9(f,slide,note))toast('That read like a note, so we sent it as a request. Your slide’s words are unchanged');return}
+ await tell9(f,slide,v.trim())};
+async function tell9(f,slide,text){try{await api('/api/change',{slide:slide+1,text,about:about9(f),spot:{what:f.kind==='spot'?'area':f.kind,box:f.box.map(x=>+x.toFixed(4)),...(f.id?{id:f.id}:{}),...(f.name?{name:f.name}:{})}})}catch(e){toast('Not sent. This page lost its connection.');return false}endEdit();other=cur;poll();return true}
+(()=>{const st=$('stage');let d=null;const at=e=>{const r=st.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(v=>Math.max(0,Math.min(1,v)))};
+ const area=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];
+ const mv=e=>{if(!d)return;if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;d.on=true;st.classList.add('drawing');ring9(area(d.p,at(e)))};
+ const up=e=>{const q=d;d=null;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',no);st.classList.remove('drawing');if(!q)return;
+  if(q.on){const b=area(q.p,at(e));if(b[2]>.015&&b[3]>.02)return point({kind:'spot',box:b});return ring9(say&&say.f.kind==='spot'?say.f.box:null)}
+  if(q.h)return point(q.h._f,q.h);if(say&&!$('sayText').value.trim())return endEdit();const[x,y]=q.p,w=.12,h=.16;point({kind:'spot',box:[Math.max(0,Math.min(1-w,x-w/2)),Math.max(0,Math.min(1-h,y-h/2)),w,h]})};
+ const no=()=>{d=null;st.classList.remove('drawing');ring9(null)};
+ st.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'&&!e.isPrimary||e.target.closest('.lp,.asks g,.peek,.say9,.qtip')||st.classList.contains('busy')||st.classList.contains('redo')||peek)return;if(e.pointerType!=='touch')e.preventDefault();d={x:e.clientX,y:e.clientY,p:at(e),h:e.target.closest('.hit')};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',no)});
+ st.addEventListener('click',e=>{if(e.target.closest('.ln'))e.preventDefault()});
+ addEventListener('pointerdown',e=>{if(say&&!e.target.closest('#stage')&&!$('sayText').value.trim())endEdit()});addEventListener('resize',put9);$('v-deck').addEventListener('scroll',put9)})();
+async function edit(body,done){$('stage').classList.add('busy');let r;try{r=await api('/api/edit',body)}catch(e){r={error:'the page lost its connection'}}await poll();
+ $('stage').classList.remove('busy');toast(r.ok?done:'Couldn’t save: '+r.error)}
+/* a comment typed into the words belongs in the chat, not on the slide */
+const remark=(a,b)=>{const x=b.startsWith(a)?b.slice(a.length):b.endsWith(a)?b.slice(0,-a.length):'';return x.trim().split(/\s+/).length>(/^\s*\n/.test(x)?1:3)&&/\b(sounds? (bad|off|weird|wrong|better)|this (is|isn.?t|sounds?|reads?|looks?|should|needs?)|i (don.?t|want|think|like|hate|would)|don.?t like|can you|could you|make (this|it)|should (be|have)|too (big|small|long|much|many)|hard to|doesn.?t|looks? (bad|weird|off)|change (this|it))\b/i.test(x)?x.trim():''};
+async function send(){const t=$('askText'),v=t.value;
+ if(!v.trim())return;const q=ask9();if(q){if(await answer9(q,v.trim())){t.value='';drafts[q.n-1]='';grow(t);show(cur);if(!$('nextq').hidden)$('nextq').focus({preventScroll:true});poll()}return}other=null;if(await ask1(v.trim())){t.value='';drafts[cur]='';grow(t)}}
+$('askBtn').onclick=send;$('askText').oninput=e=>grow(e.target);
+$('askText').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+$('notesText').onfocus=()=>notesOn=cur;let notesOn=0;
+$('notesText').onblur=()=>{const s=S.deck.slides[notesOn],v=$('notesText').value;if(v!==(s.notes||''))edit({slide:notesOn+1,fields:{},notes:v},'Notes saved')};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b){const q=OPEN().find(x=>x.n===+b.dataset.i+1);if(q)qAt=q.k;show(+b.dataset.i)}};
+/* ---- all the slides: where the final deck opens, and where anything about the whole deck lives ---- */
+let wall='slides',wv=null,said8='';                       /* slides, questions, versions, or null when one slide is open; wv: the version on show */
+const goWall=m=>{endEdit();hist=false;wall=m;peek=wv=null;$('all9')._h=null;drawWall();$('all9').scrollTop=0},openAt=i=>{wall=null;show(i);$('big').focus&&$('v-deck').scrollTo(0,0)};
+const note8=v=>{const c=v.ids.map((x,i)=>x in v.slides?i+1:0).filter(Boolean);return(v.why||(VS()[0]===v?'First version':c.length>3?`${c.length} slides`:'Slide'+(c.length>1?'s ':' ')+c.join(', ')+' changed')).replace(/\.$/,'')};
+/* as few columns as still show every slide at once; after that, they scroll */
+function cols(n){const b=$('all9').getBoundingClientRect(),W=b.width-48,H=b.height-($('all9').querySelector('.wb,.wvs')||{offsetHeight:170}).offsetHeight-64;for(let c=3;c<=6;c++)if(Math.ceil(n/c)*((W-16*(c-1))/c/(S.deck.ratio||1.7778)+38)<=H||c===6)return c}
+function drawWall(){if(!S.deck)return;const on=!!wall;$('v-deck').classList.toggle('walled',on);if(!on||view!=='deck')return;
+ const d=S.deck,l=VS(),last=l[l.length-1],open=OPEN(),old=wall==='versions'&&wv?l.find(v=>v.v===wv):null,v=old||last,w=$('all9');
+ const red=open.length?`<button class="red8" data-m="questions"><span>${open.length} question${open.length>1?'s':''} for you</span><span>Answer</span></button>`:'';
+ w.className='whole '+wall;let h;
+ if(wall==='questions')h=askList(open);
+ else{const pics=old?old.pics:d.slides.map(s=>s.img);
+  h=`<div class="wg">${pics.map((p,i)=>{const o=open.filter(x=>x.n===i+1).length,ch=v&&l.length>1&&l[0]!==v&&v.ids[i]in v.slides,work=!old&&!isHeld()&&here(i+1).some(p=>!p.drawn);
+   return`<button data-i="${i}" aria-label="${old?'Slide':'Open slide'} ${i+1}"${old?' disabled':''}><img src="${p}" alt=""><span><b>${i+1}</b>${work?'<em class="wk8"><i class="spin"></i>Changing</em>':wall==='versions'?ch?'<em class="nw">Changed</em>':'':o?`<em>${o>1?o+' questions':'Question'}</em>`:ch&&v.who==='me'?'<em class="nw">New</em>':''}</span></button>`}).join('')}</div>`
+   +(wall==='versions'?versBar(l,old):bar8(last,red))}
+ const keep=put8(w,h);if(wall!=='questions')w.style.setProperty('--c',cols((old||{ids:d.slides}).ids.length));return keep}
+/* nothing they're typing is lost when the page updates itself */
+function put8(w,h){if(w._h===h)return;const a=document.activeElement,k=w.contains(a)&&a.dataset.t,at=k&&a.selectionStart,vals={};w.querySelectorAll('[data-t]').forEach(x=>vals[x.dataset.t]=x.value);const y=w.scrollTop,x9=(w.querySelector('.wr')||{}).scrollLeft;put(w,h);
+ w.querySelectorAll('[data-t]').forEach(x=>{if(vals[x.dataset.t])x.value=vals[x.dataset.t];else if(x.dataset.t==='deck')x.value=said8;if(x.dataset.t===k){x.focus({preventScroll:true});x.setSelectionRange(at,at)}});w.scrollTop=y;if(x9)w.querySelector('.wr').scrollLeft=x9}
+/* what just happened, my questions, and one box for the whole deck. The last thing said about the deck shows here with its answer */
+function bar8(last,red){const d=S.deck,c=(S.chat||[]).filter(m=>m.slide==null),me=c.filter(m=>m.you).pop(),re=c.filter(m=>!m.you&&(!me||m.ts>me.ts)).pop(),p=(S.pending||[]).filter(x=>x.slide==null),newer=x=>x&&(!last||x.ts>=last.at-2),held=isHeld();
+ const body=p.length||newer(me)?`<b>You asked</b><p>${esc((me||p[0]).text)}</p>${p.some(x=>x.sorting)?'<div class="dots8"><i></i><i></i><i></i></div>':p.length&&!held?`<p class="wk8"><i class="spin"></i>${p.some(x=>x.seen)?esc((S.status||{}).stage==='revising'?S.status.text:'Working on it'):'Got it. Starting now'}</p>`:re?`<p class="re8">${esc(re.text)}</p>`:''}`
+  :newer(re)&&re.text!==(last||{}).why?`<b>One thing to know</b><p>${esc(re.text)}</p>`:`<b>${VS().length>1?'Just changed':'Your deck is ready'}</b><p>${esc(VS().length>1?note8(last):d.note||'Click any slide to open it')}</p>`;
+ return`<div class="wb"><div class="wl"><div class="now8"><div>${body}</div><button class="lk8" data-m="versions">History</button></div>${red}</div><form class="w8"><textarea data-t="deck" rows="2" aria-label="Ask for a change across the deck" placeholder="What should change across the deck?"></textarea><div>${(d.ideas||[]).map(t=>`<button type="button" data-idea="${esc(t)}">${esc(t)}</button>`).join('')}<button class="primary">Send</button></div></form></div>`}
+function versBar(l,old){const w=(S.pending||[]).length;return`<div class="wvs"><div class="wh"><h2>History</h2><div>${old?`<button class="primary" data-use="${old.v}"${w?' disabled':''}>${w?'Wait for the change to finish':'Use This Version'}</button>`:''}<button class="lk8" data-m="slides">Done</button></div></div><div class="wr">${l.slice().reverse().map((v,i)=>`<button data-v8="${i?v.v:0}" aria-pressed="${i?wv===v.v:wv==null}"><b>${i?when(v.at):'Now'}</b><span>${esc(note8(v))}</span></button>`).join('')}</div></div>`}
+/* every question, in slide order, beside its slide. Answered ones stay where they were */
+function askList(open){const d=S.deck,a=ANS(),seen=new Set(),rows=d.slides.flatMap((s,i)=>(s.todo||[]).map(t=>({n:i+1,q:t.q,k:keyQ(i+1,t.q)}))),more=Object.values(a).filter(m=>!rows.some(r=>r.k===keyQ(m.slide,m.about))).sort((x,y)=>y.ts-x.ts);
+ const done=m=>`<div class="ok8">You said: ${esc(m.text)}<div class="how">${came(m)}</div></div>`,row=(n,q,k,m)=>{const sk=!m&&!open.some(x=>x.k===k);
+  return`<div class="it8"><button data-i="${n-1}" aria-label="Open slide ${n}"><img src="${(d.slides[n-1]||{}).img||''}" alt=""><span>Slide ${n}</span></button><div><p>${esc(q)}</p>${m?done(m):`<form data-k="${esc(k)}"><input data-t="${esc(k)}" aria-label="Answer about slide ${n}" placeholder="${sk?'You weren’t sure yet. Add it any time':'Type your answer'}"><button class="primary">Send</button></form>${sk?'':`<button class="lk8" data-sk="${esc(k)}">Not sure yet</button>`}`}</div></div>`};
+ return`<div class="wh"><h2>${open.length?`${open.length} thing${open.length>1?'s':''} we need from you`:'That’s everything we need'}</h2><button class="lk8" data-m="slides">All slides</button></div><div class="two8">${rows.map(r=>row(r.n,r.q,r.k,a[r.k])).join('')}${more.map(m=>row(m.slide,m.about,keyQ(m.slide,m.about),m)).join('')}</div>`}
+$('all8').onclick=()=>goWall('slides');
+$('all9').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const x=b.dataset;if(x.undo||x.force)return after9(b);if(x.m)return goWall(x.m);if(x.v8!=null){wv=+x.v8||null;return drawWall()}if(x.use)return histGo(x);
+ if(x.sk){const i=x.sk.indexOf('\n');const r={n:+x.sk.slice(0,i),q:x.sk.slice(i+1)};S.skipped=[...(S.skipped||[]),{slide:r.n,q:r.q,ts:Date.now()/1000}];drawWall();try{await api('/api/skip',{slide:r.n,q:r.q,on:true})}catch(_){toast('Not saved. This page lost its connection.')}return poll()}
+ if(x.idea){const t=$('all9').querySelector('.w8 textarea');t.value=said8=x.idea;t.focus();return}if(x.i!=null)openAt(+x.i)};
+$('all9').addEventListener('input',e=>{if(e.target.dataset.t==='deck')said8=e.target.value});
+$('all9').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.dataset.t==='deck'){e.preventDefault();e.target.form.requestSubmit()}});
+$('all9').onsubmit=async e=>{e.preventDefault();const f=e.target,t=f.querySelector('input,textarea'),v=t.value.trim(),k=f.dataset.k;if(!v)return t.focus();
+ if(k){const i=k.indexOf('\n');if(await answer9({n:+k.slice(0,i),q:k.slice(i+1)},v)){calm=null;t.value='';const all=[...$('all9').querySelectorAll('input')],nx=all[all.indexOf(t)+1];if(nx)nx.focus();drawWall();poll()}return}
+ try{await api('/api/change',{slide:null,text:v})}catch(_){return toast('Not sent. This page lost its connection.')}t.value=said8='';poll()};
+new ResizeObserver(()=>wall&&view==='deck'&&S.deck&&wall!=='questions'&&$('all9').style.setProperty('--c',cols(S.deck.slides.length))).observe($('all9'));
+function drawDeck(){const d=S.deck;if(!d)return;const op=OPEN(),ar9=($('big').naturalWidth||16)/($('big').naturalHeight||9);fill($('strip'),d.slides.map((s,i)=>`<button data-i="${i}" aria-label="Slide ${i+1}${op.some(x=>x.n===i+1)?', has a question for you':''}"><span class="th"><img src="${s.img}" alt="">${op.some(x=>x.n===i+1&&x.at)?`<span class="mk">${marks(op.filter(x=>x.n===i+1&&x.at).map(x=>({title:x.q,at:x.at})),ar9,'')}</span>`:''}</span><span class="no">${i+1}</span>${!isHeld()&&here(i+1).some(p=>!p.drawn)?'<i class="spin due" title="Being changed"></i>':''}</button>`));
+ if(view==='deck'){show(cur);drawWall()}}
+document.addEventListener('click',e=>{const m=$('menu');if(m)m.hidden=e.target.id==='dl'?!m.hidden:true});
+$('right').onclick=e=>{if(e.target.closest('#present')){$('present').blur();if(wall)show(0);$('show').hidden=false;$('show').firstElementChild.src=S.deck.slides[cur].img;overShow();const f=document.documentElement.requestFullscreen;f&&f.call(document.documentElement).catch(()=>{})}};
+$('show').onclick=()=>show(cur+1);$('zoom').onclick=()=>$('zoom').hidden=true;
+const quit=()=>{$('show').hidden=true;document.fullscreenElement&&document.exitFullscreen()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&Date.now()-toLink>1500)$('show').hidden=true;overShow()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(hist&&!wall&&view==='deck'){hist=false;peek=null;show(cur)}if($('menu'))$('menu').hidden=true;$('zoom').hidden=true;quit()}
+ if(view!=='deck'||/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;
+ if(wall&&$('show').hidden)return;if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)||(e.key===' '&&!$('show').hidden)){e.preventDefault();show(cur+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}});
+
+/* ---- draw and poll ---- */
+function draw(){document.title=(S.company?S.company+' ':'')+'investor deck';
+ put($('right'),S.deck?`<button class="quiet" id="present">${icon('M7 4.500v15l12-7.500z')}Present</button><button class="get" id="dl" aria-haspopup="true">${icon('M12 4v11M7 10.500l5 5 5-5M5 20h14')}Download</button><div class="menu" id="menu" hidden>${S.deck.pptx?`<a href="${S.deck.pptx}" download><b>PPTX</b>Best for making your own edits</a>`:''}<a href="${S.deck.pdf}" download><b>PDF</b>Best for sending to investors</a></div>`:'');
+ drawWho();brand();drawFiles();if(S.started){drawRead();if(!hasDeck()||S.approved||S.questions&&!S.answers){drawTalk()}drawHero()}drawStory();drawLooks();drawDeck();steps()}
+let page=0,ver=null,down=0;
+/* never a blank page: opened as a file, or with its server gone, it says what to do */
+const offline=x=>{if($('off').hidden!==x)return;$('off').hidden=!x;$('under0').hidden=x;if(x)$('siteForm').hidden=true;$('drop').style.pointerEvents=x?'none':''};
+$('offCopy').onclick=()=>navigator.clipboard.writeText('continue my deck').then(()=>toast('Copied'));
+async function poll(){if(busy)return;let s;try{s=await fetch('/api/state').then(r=>r.json());if(down>2&&page)toast('Connected again');down=0;offline(false)}catch(e){down++;if(!page){if(down>1||location.protocol==='file:')offline(true);return}if(down===3)toast('This page has stopped. Open Claude Code or Codex and say “continue my deck”.');return}
+ if(page&&s.page!==page)return location.reload();page=s.page;S=s;draw();
+ if(s.deck){if(ver!=null&&s.deck.version>ver&&s.deck.by!=='you')toast(`Version ${s.deck.version} is ready${s.deck.note?': '+s.deck.note:''}`);ver=s.deck.version}
+ const p=phase(s);if(p!==home){home=p;go(p)}else if(s.planNote==null&&poll.n){toast('Here’s the new plan')}poll.n=!!s.planNote;if(s.story&&poll.w&&view!=='plan')toast('Your plan is ready');poll.w=!!s.reply&&!s.story}
+poll();setInterval(poll,1800);
+</script>
+<script src="/waiting/waiting.js"></script>
+<script src="/waiting/wire.js"></script>
+</body>
+</html>
